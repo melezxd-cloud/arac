@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ehliyet e-Sınav Pro — MEB Deneme, Levha Testi & Anında Cevap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #0f172a;
+      --phone-shell: #1e293b;
+      --screen-bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+      --radius-full: 999px;
+      --transition-fast: 0.16s ease;
+    }
+    body[data-theme="dark"] {
+      --bg-canvas: #070b14;
+      --phone-shell: #111827;
+      --screen-bg: #0f172a;
+      --surface: #1e293b;
+      --surface-subtle: #273549;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #1d4ed8;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --border-light: #334155;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+    body[data-theme="emerald"] {
+      --bg-canvas: #062019;
+      --phone-shell: #0b3328;
+      --screen-bg: #f2fbf7;
+      --surface: #ffffff;
+      --surface-subtle: #e3f5ed;
+      --text-primary: #06281e;
+      --text-secondary: #2d5a4c;
+      --text-muted: #557d70;
+      --primary: #047857;
+      --primary-dark: #064e3b;
+      --primary-soft: #d1fae5;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #6ee7b7;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --border-light: #c8e6da;
+      --shadow-sm: 0 1px 2px rgba(6, 78, 59, 0.08);
+      --shadow-md: 0 6px 18px rgba(6, 78, 59, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--screen-bg); color: var(--text-primary);
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0;
+    }
+    .phone-frame {
+      width: 100%; max-width: 480px; min-height: 100vh; background: var(--screen-bg);
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+    }
+    .phone-screen { flex: 1; background: var(--screen-bg); overflow: hidden; display: flex; flex-direction: column; position: relative; }
+    .screen-view { display: none; flex: 1; flex-direction: column; overflow-y: auto; padding: 14px 14px 20px; gap: 12px; }
+    .screen-view.active { display: flex; }
+    .app-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg); padding: 10px 12px; box-shadow: var(--shadow-sm);
+    }
+    .brand-title { font-size: 14px; font-weight: 800; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .ghost-mini-btn {
+      border: 1px solid var(--border-light); background: var(--surface-subtle); color: var(--text-primary);
+      font-family: inherit; font-size: 11px; font-weight: 700; padding: 6px 10px;
+      border-radius: var(--radius-full); cursor: pointer;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg);
+      padding: 12px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+    }
+    .section-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); margin: 0; }
+    .theme-switcher-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .theme-btn {
+      border: 1px solid var(--border-light); background: var(--surface-subtle); color: var(--text-primary);
+      font-family: inherit; font-size: 11px; font-weight: 700; padding: 8px; border-radius: var(--radius-md); cursor: pointer;
+    }
+    .theme-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--surface-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 10px 8px; text-align: center; }
+    .stat-label { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 15px; font-weight: 800; margin-top: 3px; color: var(--text-primary); }
+    .primary-cta-btn {
+      border: none; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #ffffff;
+      font-family: inherit; font-size: 14px; font-weight: 800; padding: 13px 14px;
+      border-radius: var(--radius-md); cursor: pointer; box-shadow: var(--shadow-md); text-align: center;
+    }
+    .quick-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .quick-action-btn {
+      border: 1px solid var(--border-light); background: var(--surface-subtle); color: var(--text-primary);
+      font-family: inherit; text-align: left; padding: 10px 12px; border-radius: var(--radius-md);
+      cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    }
+    .quick-action-btn.btn-red { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .quick-action-btn.btn-green { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .quick-action-btn.btn-yellow { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    body[data-theme="dark"] .quick-action-btn.btn-red { background: rgba(220, 38, 38, 0.18); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+    body[data-theme="dark"] .quick-action-btn.btn-green { background: rgba(5, 150, 105, 0.18); border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+    body[data-theme="dark"] .quick-action-btn.btn-yellow { background: rgba(217, 119, 6, 0.18); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .quick-title { font-size: 13px; font-weight: 800; }
+    .quick-sub { font-size: 11px; opacity: 0.85; }
+    .topic-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .topic-chip {
+      border: 1px solid var(--border-light); background: var(--surface-subtle); color: var(--text-primary);
+      font-family: inherit; font-size: 11px; font-weight: 700; padding: 7px 10px; border-radius: var(--radius-full); cursor: pointer;
+    }
+    .sign-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .sign-item-card {
+      background: var(--surface-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md);
+      padding: 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+    }
+    .sign-item-title { font-size: 11px; font-weight: 800; }
+    .sign-item-desc { font-size: 10px; color: var(--text-muted); line-height: 1.3; }
+    .history-list, .xp-achievement-list, .review-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-item, .xp-log-item {
+      background: var(--surface-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md);
+      padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;
+    }
+    .history-score.pass { color: var(--success); font-weight: 800; }
+    .history-score.fail { color: var(--danger); font-weight: 800; }
+    .xp-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .xp-level-badge { background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: var(--radius-full); }
+    .xp-metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .xp-metric-box { background: var(--surface-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 8px; text-align: center; }
+    .xp-metric-label { font-size: 10px; color: var(--text-muted); }
+    .xp-metric-val { font-size: 13px; font-weight: 800; margin-top: 2px; }
+    .xp-log-title { font-weight: 700; font-size: 12px; }
+    .xp-log-meta { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .xp-log-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+    .xp-net-tag { background: var(--primary-soft); color: var(--primary); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: var(--radius-full); }
+    .xp-score-tag { font-size: 11px; font-weight: 800; color: var(--success); }
+    .signature-footer { text-align: center; padding: 6px 4px 2px; font-family: 'Cinzel', Georgia, serif; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: var(--text-secondary); }
+    .exam-topbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 8px 10px; }
+    .timer-pill { background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: var(--radius-full); }
+    .timer-pill.warning { background: var(--warning-soft); color: var(--warning); }
+    .timer-pill.danger { background: var(--danger-soft); color: var(--danger); }
+    .exam-top-actions { display: flex; gap: 6px; }
+    .mini-btn { border: 1px solid var(--border-light); background: var(--surface-subtle); color: var(--text-primary); font-family: inherit; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: var(--radius-sm); cursor: pointer; }
+    .mini-btn.finish { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+    .q-nav-strip { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; }
+    .q-nav-dot { min-width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--surface); color: var(--text-secondary); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .q-nav-dot.answered { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .q-nav-dot.flagged { border-color: var(--warning); background: var(--warning-soft); color: var(--warning); }
+    .q-nav-dot.current { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .q-meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-muted); }
+    .instant-toggle-btn { border: 1px solid var(--border-light); background: var(--surface-subtle); color: var(--text-secondary); font-family: inherit; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: var(--radius-full); cursor: pointer; }
+    .instant-toggle-btn.active { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .flag-tag { display: none; font-size: 10px; font-weight: 800; color: var(--warning); background: var(--warning-soft); padding: 2px 8px; border-radius: var(--radius-full); width: fit-content; }
+    .flag-tag.visible { display: inline-block; }
+    .diagram-box { display: none; flex-direction: column; align-items: center; gap: 6px; background: var(--surface-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 10px; }
+    .diagram-box.visible { display: flex; }
+    .diagram-caption { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .question-text { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.45; }
+    .options-list { display: flex; flex-direction: column; gap: 8px; }
+    .option-btn {
+      border: 1px solid var(--border-light); background: var(--surface-subtle); color: var(--text-primary);
+      font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 10px 12px; border-radius: var(--radius-md);
+      text-align: left; cursor: pointer; display: flex; align-items: flex-start; gap: 8px; line-height: 1.35;
+    }
+    .option-btn.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .option-btn.instant-correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+    .option-btn.instant-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .option-letter { width: 20px; height: 20px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border-light); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+    .instant-feedback-box { display: none; padding: 10px 12px; border-radius: var(--radius-md); font-size: 12px; line-height: 1.4; }
+    .instant-feedback-box.visible { display: block; }
+    .instant-feedback-box.correct { background: var(--success-soft); border: 1px solid var(--success-border); color: var(--text-primary); }
+    .instant-feedback-box.wrong { background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--text-primary); }
+    .exam-footer-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: auto; }
+    .nav-step-btn { border: 1px solid var(--border-light); background: var(--surface); color: var(--text-primary); font-family: inherit; font-size: 12px; font-weight: 700; padding: 9px 8px; border-radius: var(--radius-md); cursor: pointer; }
+    .nav-step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .nav-step-btn.active { border-color: var(--warning); background: var(--warning-soft); color: var(--warning); }
+    .result-banner { border-radius: var(--radius-lg); padding: 14px; text-align: center; border: 1px solid var(--border-light); background: var(--surface); }
+    .result-banner.pass { background: var(--success-soft); border-color: var(--success-border); }
+    .result-banner.fail { background: var(--danger-soft); border-color: var(--danger-border); }
+    .result-status-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
+    .result-score { font-size: 28px; font-weight: 800; margin: 4px 0; }
+    .result-sub { font-size: 11.5px; color: var(--text-secondary); }
+    .summary-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .summary-pill { background: var(--surface-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 8px; text-align: center; }
+    .summary-num { font-size: 16px; font-weight: 800; }
+    .summary-lbl { font-size: 11px; color: var(--text-muted); }
+    .cat-row { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; }
+    .cat-row-top { display: flex; justify-content: space-between; font-weight: 600; }
+    .progress-track { height: 7px; background: var(--surface-subtle); border-radius: var(--radius-full); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: var(--radius-full); }
+    .review-card { background: var(--surface-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .review-q { margin: 0; font-size: 12px; font-weight: 700; }
+    .review-ans-row { font-size: 11px; font-weight: 700; }
+    .tag-correct { color: var(--success); }
+    .tag-wrong { color: var(--danger); }
+    .tag-blank { color: var(--text-muted); }
+    .review-exp { margin: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.35; }
+    .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .overlay-modal { display: none; position: absolute; inset: 0; background: rgba(15, 23, 42, 0.65); align-items: center; justify-content: center; padding: 16px; z-index: 30; }
+    .overlay-modal.visible { display: flex; }
+    .modal-card { width: 100%; max-height: 85%; overflow-y: auto; background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 10px; }
+    .modal-title { margin: 0; font-size: 15px; font-weight: 800; }
+    .rules-list { margin: 0; padding-left: 16px; font-size: 12px; color: var(--text-secondary); line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
+    .toast-banner {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #0f172a; color: #ffffff; font-size: 11.5px; font-weight: 700; padding: 8px 14px;
+      border-radius: var(--radius-full); opacity: 0; pointer-events: none; transition: var(--transition-fast); z-index: 40; white-space: nowrap;
+    }
+    .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (min-width: 768px) {
+      body { padding: 16px; background: var(--bg-canvas); }
+      .phone-frame { max-width: 780px; min-height: calc(100vh - 32px); border-radius: var(--radius-xl); box-shadow: var(--shadow-md); }
+      .quick-grid { grid-template-columns: repeat(3, 1fr); }
+      .sign-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 360px) {
+      .stats-grid, .summary-strip, .xp-metrics-row, .theme-switcher-row, .result-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <section id="screen-home" class="screen-view active">
+        <div class="app-topbar">
+          <div>
+            <div class="brand-title">Ehliyet e-Sınav Pro</div>
+            <div class="brand-sub"><span id="headerBankCountText">130</span> Soruluk Havuz • MEB 50 Soru (45 dk)</div>
+          </div>
+          <button type="button" id="btnOpenRulesModal" class="ghost-mini-btn">📜 Kurallar</button>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Tema Seçimi</h2>
+          <div class="theme-switcher-row">
+            <button type="button" class="theme-btn active" data-theme-select="light">☀️ Açık</button>
+            <button type="button" class="theme-btn" data-theme-select="dark">🌙 Koyu</button>
+            <button type="button" class="theme-btn" data-theme-select="emerald">🌿 Zümrüt</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-label">Soru Havuzu</div><div id="homeBankCount" class="stat-value">130 Soru</div></div>
+            <div class="stat-box"><div class="stat-label">Ortalama</div><div id="homeAvgScore" class="stat-value">--</div></div>
+            <div class="stat-box"><div class="stat-label">En Yüksek</div><div id="homeBestScore" class="stat-value">--</div></div>
+          </div>
+
+          <button type="button" id="btnStartMainExam" class="primary-cta-btn">▶ MEB 45 Dakikalık e-Sınava Başla (50 Soru)</button>
+
+          <div class="quick-grid">
+            <button type="button" id="btnStartMarathon100" class="quick-action-btn btn-red">
+              <span id="btnMarathonTitle" class="quick-title">130 Soru Karma</span>
+              <span id="btnMarathonSub" class="quick-sub">Tüm karma soru havuzu (130 soru)</span>
+            </button>
+            <button type="button" id="btnStartSignTest" class="quick-action-btn btn-green">
+              <span class="quick-title">Levha Tanıma Testi</span>
+              <span class="quick-sub">Görsel trafik levhaları pratik testi</span>
+            </button>
+            <button type="button" id="btnToggleSignGallery" class="quick-action-btn btn-yellow">
+              <span class="quick-title">Levha Rehberi</span>
+              <span class="quick-sub">Tehlike ve bilgi işaretlerini incele</span>
+            </button>
+          </div>
+
+          <button type="button" id="btnStartMistakes" class="quick-action-btn">
+            <span class="quick-title">Hata Defteri Testi (<span id="homeMistakeCount">0</span> Soru)</span>
+            <span class="quick-sub">Yanlış yaptığın soruları tekrar çöz</span>
+          </button>
+        </div>
+
+        <div id="signGalleryCard" class="card" style="display:none;">
+          <div class="xp-header-row">
+            <h2 class="section-title">Trafik Levha Rehberi</h2>
+            <button type="button" id="btnCloseSignGallery" class="ghost-mini-btn">Kapat</button>
+          </div>
+          <div id="signGalleryGrid" class="sign-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Konu Bazlı Testler</h2>
+          <div class="topic-chips">
+            <button type="button" class="topic-chip" data-topic="Trafik ve Çevre">Trafik ve Çevre</button>
+            <button type="button" class="topic-chip" data-topic="İlk Yardım">İlk Yardım</button>
+            <button type="button" class="topic-chip" data-topic="Araç Tekniği">Araç Tekniği</button>
+            <button type="button" class="topic-chip" data-topic="Trafik Adabı">Trafik Adabı</button>
+            <button type="button" class="topic-chip" data-topic="Levhalar">Levhalar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="xp-header-row">
+            <h2 class="section-title">Tecrübem & Başarım</h2>
+            <span id="xpLevelBadge" class="xp-level-badge">Seviye 1 • 0 TP</span>
+          </div>
+          <div class="xp-metrics-row">
+            <div class="xp-metric-box"><div class="xp-metric-label">Rekor Net</div><div id="xpBestNet" class="xp-metric-val">0.00 Net</div></div>
+            <div class="xp-metric-box"><div class="xp-metric-label">Toplam Net</div><div id="xpTotalNet" class="xp-metric-val">0.00 Net</div></div>
+            <div class="xp-metric-box"><div class="xp-metric-label">En Yüksek Puan</div><div id="xpBestScore" class="xp-metric-val">--</div></div>
+          </div>
+          <div id="xpAchievementList" class="xp-achievement-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="xp-header-row">
+            <h2 class="section-title">Son Sınav Geçmişi</h2>
+            <button type="button" id="btnClearHistory" class="ghost-mini-btn">Temizle</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+
+        <div class="signature-footer">BY OĞUZHAN MAVİYUS</div>
+      </section>
+
+      <section id="screen-exam" class="screen-view">
+        <div class="exam-topbar">
+          <span id="timerPill" class="timer-pill">⏱ <span id="timerText">45:00</span></span>
+          <div class="exam-top-actions">
+            <button type="button" id="btnPauseExam" class="mini-btn">Duraklat</button>
+            <button type="button" id="btnFinishExam" class="mini-btn finish">Bitir</button>
+          </div>
+        </div>
+        <div id="questionNavStrip" class="q-nav-strip"></div>
+        <div class="card">
+          <div class="q-meta-row">
+            <span><strong id="questionCounter">Soru 1 / 50</strong> • <span id="questionCategory">Trafik ve Çevre</span></span>
+            <button type="button" id="btnToggleInstantFeedback" class="instant-toggle-btn">⚡ Cevapları Anında Göster</button>
+          </div>
+          <div class="q-meta-row">
+            <span id="questionSource">2025 e-Sınav Çıkmış Soru</span>
+            <span id="questionFlagTag" class="flag-tag">🔖 İşaretlendi</span>
+          </div>
+          <div id="questionDiagramBox" class="diagram-box">
+            <div id="questionDiagramSvg"></div>
+            <div id="questionDiagramCaption" class="diagram-caption"></div>
+          </div>
+          <p id="questionText" class="question-text"></p>
+          <div id="optionsContainer" class="options-list"></div>
+          <div id="instantFeedbackBox" class="instant-feedback-box"></div>
+        </div>
+        <div class="exam-footer-nav">
+          <button type="button" id="btnPrevQuestion" class="nav-step-btn">← Önceki</button>
+          <button type="button" id="btnToggleFlag" class="nav-step-btn">🔖 İşaretle</button>
+          <button type="button" id="btnNextQuestion" class="nav-step-btn">Sonraki →</button>
+        </div>
+      </section>
+
+      <section id="screen-result" class="screen-view">
+        <div id="resultBanner" class="result-banner">
+          <div id="resultStatusTag" class="result-status-tag">SINAV TAMAMLANDI</div>
+          <div id="resultScore" class="result-score">0 Puan</div>
+          <div id="resultSubText" class="result-sub">Geçme barajı 70 puan</div>
+        </div>
+        <div class="summary-strip">
+          <div class="summary-pill"><div id="summaryCorrect" class="summary-num tag-correct">0</div><div class="summary-lbl">Doğru</div></div>
+          <div class="summary-pill"><div id="summaryWrong" class="summary-num tag-wrong">0</div><div class="summary-lbl">Yanlış</div></div>
+          <div class="summary-pill"><div id="summaryBlank" class="summary-num tag-blank">0</div><div class="summary-lbl">Boş</div></div>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Konu Bazlı Başarı</h2>
+          <div id="categoryBreakdownList" class="history-list"></div>
+        </div>
+        <div class="card">
+          <div class="xp-header-row">
+            <h2 class="section-title">Soru İnceleme</h2>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="reviewCountLabel" class="brand-sub">0 Soru</span>
+              <button type="button" id="btnToggleAllReview" class="ghost-mini-btn">Tüm Cevapları Göster</button>
+            </div>
+          </div>
+          <div id="reviewList" class="review-list"></div>
+        </div>
+        <div class="result-actions">
+          <button type="button" id="btnBackHome" class="nav-step-btn">Ana Ekran</button>
+          <button type="button" id="btnRetryExam" class="primary-cta-btn" style="padding:10px; font-size:12.5px;">Yeni Deneme</button>
+        </div>
+      </section>
+
+      <div id="rulesOverlay" class="overlay-modal">
+        <div class="modal-card">
+          <div class="xp-header-row">
+            <h3 class="modal-title">Uygulama Kuralları & Çalışma Mantığı</h3>
+            <button type="button" id="btnCloseRulesModal" class="ghost-mini-btn">Kapat</button>
+          </div>
+          <ul class="rules-list">
+            <li><strong>MEB Kategorik Deneme:</strong> 50 soru ve 45 dakika süreyle Trafik ve Çevre, İlk Yardım, Araç Tekniği, Trafik Adabı ve Levhalar derslerinden dengeli set oluşturur. Geçme barajı <strong>70 puan</strong>dır.</li>
+            <li><strong>Karma Maraton:</strong> Tüm soru bankasındaki soruları karıştırarak genel pratik imkanı sunar.</li>
+            <li><strong>Tecrübem & Başarım Sıralaması:</strong> Net, puan, seviye/TP ve sistem saati kaydı yalnızca genel sınavlarda (MEB 45 Dakikalık e-Sınav ve Karma Maraton) tutulur.</li>
+            <li><strong>Cevapları Anında Göster:</strong> Sınav sırasında açıldığında seçtiğin şıkkın doğruluğunu ve açıklamasını anında gösterir.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="pauseOverlay" class="overlay-modal">
+        <div class="modal-card">
+          <h3 class="modal-title">Sınav Duraklatıldı</h3>
+          <p class="brand-sub">Süre şu anda durduruldu. Devam etmek veya ana ekrana dönmek için seçim yapabilirsin.</p>
+          <button type="button" id="btnResumeExam" class="primary-cta-btn">Sınava Devam Et</button>
+          <button type="button" id="btnQuitToHome" class="nav-step-btn">Ana Ekrana Dön</button>
+        </div>
+      </div>
+
+      <div id="toastBanner" class="toast-banner"></div>
+    </div>
+  </div>
+
+  <script>
+    var STORAGE_KEYS = {
+      HISTORY: 'ehliyet_esinav_pro_history_v1',
+      MISTAKES: 'ehliyet_esinav_pro_mistakes_v1',
+      ACHIEVEMENTS: 'ehliyet_esinav_pro_achievements_v1',
+      THEME: 'ehliyet_esinav_pro_theme_v1'
+    };
+
+    var SIGN_CATALOG = [
+      { kind: 'tramvay', title: 'Tramvay Hattı Kavşağı', desc: 'Tramvay hattı ile kesişen kavşağa yaklaşıldığını bildirir.' },
+      { kind: 'buzlanma', title: 'Gizli Buzlanma', desc: 'Yol yüzeyinde gizli buzlanma olabileceğini uyarır.' },
+      { kind: 'banket', title: 'Düşük Banket', desc: 'Kaplama kenarı ile banket arasında seviye farkı vardır.' },
+      { kind: 'demiryolu', title: 'Demiryolu Geçidi', desc: 'Demiryolu hemzemin geçidine yaklaşıldığını bildirir.' },
+      { kind: 'donel', title: 'Dönel Kavşak Yaklaşımı', desc: 'İleride dönel kavşak bulunduğunu gösterir.' },
+      { kind: 'anayol_sag', title: 'Sağdan Ana Yola Giriş', desc: 'Sağ taraftan ana yola katılım olduğunu bildirir.' },
+      { kind: 'anayol_sol', title: 'Soldan Ana Yola Giriş', desc: 'Sol taraftan ana yola katılım olduğunu bildirir.' },
+      { kind: 'viraj_sag', title: 'Sağa Tehlikeli Viraj', desc: 'Sağa doğru tehlikeli dönüş bulunduğunu uyarır.' },
+      { kind: 'viraj_sol', title: 'Sola Tehlikeli Viraj', desc: 'Sola doğru tehlikeli dönüş bulunduğunu uyarır.' },
+      { kind: 'egim_cikis', title: 'Tehlikeli Eğim (Çıkış)', desc: 'Yükselen eğimli yola yaklaşıldığını gösterir.' },
+      { kind: 'egim_inis', title: 'Tehlikeli Eğim (İniş)', desc: 'İnen eğimli yola yaklaşıldığını gösterir.' },
+      { kind: 'daralan', title: 'İki Taraftan Daralan Yol', desc: 'Kaplamanın her iki yandan daraldığını bildirir.' },
+      { kind: 'kasis', title: 'Kasisli / Tümsekli Yol', desc: 'Yolda kasis veya tümsek bulunduğunu uyarır.' },
+      { kind: 'kaygan', title: 'Kaygan Yol', desc: 'Yol yüzeyinin kaygan olabileceğini gösterir.' },
+      { kind: 'bilgi_yaya', title: 'Yaya Geçidi (Bilgi)', desc: 'Yaya geçidinin yerini gösterir.' },
+      { kind: 'bilgi_hastane', title: 'Hastane Levhası', desc: 'Yakında sağlık/hastane tesisi olduğunu bildirir.' },
+      { kind: 'bilgi_tek_yon', title: 'Tek Yönlü Yol', desc: 'Taşıt trafiğinin tek yönde aktığını gösterir.' },
+      { kind: 'bilgi_cikmaz', title: 'Çıkmaz Sokak', desc: 'Yolun araç trafiğine kapalı çıkmaz olduğunu bildirir.' }
+    ];
+
+    function renderSignSvg(kind) {
+      var warningTriangle = function (inner) {
+        return '<svg width="78" height="70" viewBox="0 0 88 78" aria-hidden="true">' +
+          '<polygon points="44,6 82,72 6,72" fill="#ffffff" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>' +
+          inner + '</svg>';
+      };
+      var infoSquare = function (inner) {
+        return '<svg width="68" height="68" viewBox="0 0 76 76" aria-hidden="true">' +
+          '<rect x="6" y="6" width="64" height="64" rx="8" fill="#1d4ed8" stroke="#ffffff" stroke-width="3"/>' +
+          inner + '</svg>';
+      };
+      switch (kind) {
+        case 'tramvay': return warningTriangle('<rect x="35" y="28" width="18" height="24" rx="4" fill="#0f172a"/><line x1="44" y1="20" x2="44" y2="28" stroke="#0f172a" stroke-width="2.5"/><line x1="26" y1="58" x2="62" y2="58" stroke="#0f172a" stroke-width="3"/>');
+        case 'buzlanma': return warningTriangle('<circle cx="44" cy="48" r="7" fill="#0284c7"/><path d="M44 26 V40 M34 33 L54 47 M54 33 L34 47" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>');
+        case 'banket': return warningTriangle('<path d="M22 54 H44 V42 H64" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>');
+        case 'demiryolu': return warningTriangle('<line x1="30" y1="32" x2="58" y2="60" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><line x1="58" y1="32" x2="30" y2="60" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>');
+        case 'donel': return warningTriangle('<circle cx="44" cy="48" r="10" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-dasharray="18 6"/><polygon points="52,36 58,42 50,44" fill="#0f172a"/>');
+        case 'anayol_sag': return warningTriangle('<line x1="44" y1="24" x2="44" y2="64" stroke="#0f172a" stroke-width="5"/><line x1="44" y1="46" x2="64" y2="46" stroke="#0f172a" stroke-width="4"/>');
+        case 'anayol_sol': return warningTriangle('<line x1="44" y1="24" x2="44" y2="64" stroke="#0f172a" stroke-width="5"/><line x1="24" y1="46" x2="44" y2="46" stroke="#0f172a" stroke-width="4"/>');
+        case 'viraj_sag': return warningTriangle('<path d="M36 62 V42 Q36 32 52 32" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/><polygon points="50,26 60,32 50,38" fill="#0f172a"/>');
+        case 'viraj_sol': return warningTriangle('<path d="M52 62 V42 Q52 32 36 32" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/><polygon points="38,26 28,32 38,38" fill="#0f172a"/>');
+        case 'egim_cikis': return warningTriangle('<line x1="26" y1="58" x2="58" y2="34" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/><text x="34" y="42" font-size="11" font-weight="800" fill="#0f172a">%10</text>');
+        case 'egim_inis': return warningTriangle('<line x1="26" y1="36" x2="58" y2="58" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/><text x="42" y="42" font-size="11" font-weight="800" fill="#0f172a">%10</text>');
+        case 'daralan': return warningTriangle('<path d="M32 28 L38 45 L38 62 M56 28 L50 45 L50 62" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>');
+        case 'kasis': return warningTriangle('<path d="M24 52 Q34 40 44 52 Q54 62 64 50" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>');
+        case 'kaygan': return warningTriangle('<path d="M26 48 Q36 40 44 48 T62 48" fill="none" stroke="#0f172a" stroke-width="3.5"/><path d="M26 56 Q36 48 44 56 T62 56" fill="none" stroke="#0f172a" stroke-width="3.5"/>');
+        case 'bilgi_yaya': return infoSquare('<polygon points="24,56 34,26 42,26 32,56" fill="#ffffff"/><rect x="44" y="26" width="8" height="30" fill="#ffffff"/>');
+        case 'bilgi_hastane': return infoSquare('<rect x="32" y="20" width="12" height="36" rx="2" fill="#ffffff"/><rect x="20" y="32" width="36" height="12" rx="2" fill="#ffffff"/>');
+        case 'bilgi_tek_yon': return infoSquare('<line x1="20" y1="38" x2="50" y2="38" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><polygon points="46,27 60,38 46,49" fill="#ffffff"/>');
+        case 'bilgi_cikmaz': return infoSquare('<rect x="32" y="20" width="12" height="36" fill="#ffffff"/><rect x="22" y="20" width="32" height="10" fill="#dc2626"/>');
+        default: return warningTriangle('<circle cx="44" cy="46" r="8" fill="#0f172a"/>');
+      }
+    }
+
+    var BASE_QUESTIONS = [
+      { id: 1, category: 'Trafik ve Çevre', source: '2025 e-Sınav Çıkmış Soru', text: 'Yerleşim yeri içi (şehir içi) yollarda aksine bir karar veya işaret bulunmadıkça otomobiller için azami hız sınırı saatte kaç kilometredir?', options: { A: '50 km/s', B: '70 km/s', C: '82 km/s', D: '90 km/s' }, correct: 'A', explanation: 'Şehir içi yollarda otomobiller için azami hız sınırı 50 km/s’tir.' },
+      { id: 2, category: 'Trafik ve Çevre', source: '2025 e-Sınav Çıkmış Soru', text: 'Bölünmüş karayollarında otomobiller için azami hız sınırı kaç km/s’tir?', options: { A: '90 km/s', B: '110 km/s', C: '120 km/s', D: '130 km/s' }, correct: 'B', explanation: 'Bölünmüş karayollarında otomobillerin azami hız sınırı 110 km/s’tir.' },
+      { id: 3, category: 'Trafik ve Çevre', source: '2024 e-Sınav Çıkmış Soru', text: 'Kontrolsüz kavşakta karşılaşan sürücülerden hangisi ilk geçiş hakkına sahiptir?', options: { A: 'Sola dönüş yapan sürücü', B: 'Sağdan gelen sürücü', C: 'Ana yoldan çıkan sürücü', D: 'Hızını artıran sürücü' }, correct: 'B', explanation: 'Kontrolsüz kavşaklarda motorlu araçlardan sağdan gelen sürücü geçiş hakkına sahiptir.' },
+      { id: 4, category: 'Trafik ve Çevre', source: '2025 e-Sınav Çıkmış Soru', text: 'Öndeki aracı güvenli takip mesafesi nasıl hesaplanır?', options: { A: 'Hızın yarısı metre cinsinden', B: 'Hızın iki katı metre cinsinden', C: 'Aracın uzunluğunun 3 katı', D: 'Sabit 50 metre' }, correct: 'A', explanation: 'Güvenli takip mesafesi hızın (km/s) yarısı kadardır.' },
+      { id: 5, category: 'Trafik ve Çevre', source: '2024 e-Sınav Çıkmış Soru', text: 'Aşağıdakilerden hangisi geçiş üstünlüğüne sahip araçlardan biri değildir?', options: { A: 'Cankurtaran', B: 'İtfaiye aracı', C: 'Sivil savunma aracı', D: 'Resmi makam otomobili' }, correct: 'D', explanation: 'Geçiş üstünlüğü görev halindeki cankurtaran, itfaiye, zabıta ve karayolu kurtarma araçlarına tanınır.' },
+      { id: 6, category: 'Trafik ve Çevre', source: '2023 e-Sınav Çıkmış Soru', text: 'Tehlikeli madde taşıyan araçların yerleşim yeri dışındaki yollarda öndeki araçla bırakması gereken en az takip mesafesi kaç metredir?', options: { A: '20 metre', B: '30 metre', C: '50 metre', D: '70 metre' }, correct: 'C', explanation: 'Tehlikeli madde taşıyan araçlar yerleşim yeri dışında öndeki aracı en az 50 metre mesafeden takip eder.' },
+      { id: 7, category: 'Trafik ve Çevre', source: '2025 e-Sınav Çıkmış Soru', text: 'Geceleyin karşı yönden gelen sürücülerin gözlerini kamaştırmamak için hangi ışıklar kullanılmalıdır?', options: { A: 'Uzun hüzmeli farlar', B: 'Yakın hüzmeli farlar', C: 'Sis farları tek başına', D: 'Park lambaları' }, correct: 'B', explanation: 'Karşılaşmalarda ve öndeki aracı yakından takip ederken yakın hüzmeli farlar kullanılır.' },
+      { id: 8, category: 'Trafik ve Çevre', source: '2024 e-Sınav Çıkmış Soru', text: 'Yolcu indirmek veya bindirmek amacıyla yapılan kısa süreli durmalara ne ad verilir?', options: { A: 'Park etme', B: 'Duraklama', C: 'Bekleme', D: 'İntizar' }, correct: 'B', explanation: 'Yolcu indirmek-bindirmek veya yük yüklemek-boşaltmak için yapılan kısa süreli beklemeler duraklamadır.' },
+      { id: 9, category: 'İlk Yardım', source: '2025 e-Sınav Çıkmış Soru', text: 'Yetişkin bir kazazedede temel yaşam desteğinde göğüs kemiği kaç santimetre aşağı inecek şekilde bası uygulanır?', options: { A: '2 cm', B: '5 cm', C: '8 cm', D: '10 cm' }, correct: 'B', explanation: 'Yetişkinlerde göğüs kafesi yüksekliğinin yaklaşık 1/3’ü kadar, yani 5 cm bası uygulanır.' },
+      { id: 10, category: 'İlk Yardım', source: '2024 e-Sınav Çıkmış Soru', text: 'Temel yaşam desteğinde göğüs basısı ile suni solunum oranı yetişkinlerde nedir?', options: { A: '15 bası / 2 soluk', B: '30 bası / 2 soluk', C: '5 bası / 1 soluk', D: '20 bası / 3 soluk' }, correct: 'B', explanation: 'Temel yaşam desteğinde oran 30 göğüs basısı ve 2 kurtarıcı nefestir.' },
+      { id: 11, category: 'İlk Yardım', source: '2025 e-Sınav Çıkmış Soru', text: 'Tam tıkanıklık yaşayan ve bilinci açık yetişkin kazazedeye hangi manevra uygulanır?', options: { A: 'Rentek manevrası', B: 'Heimlich manevrası', C: 'Koma pozisyonu', D: 'Şok pozisyonu' }, correct: 'B', explanation: 'Tam tıkanmada bilinci açıksa yabancı cismi çıkarmak için Heimlich manevrası uygulanır.' },
+      { id: 12, category: 'İlk Yardım', source: '2024 e-Sınav Çıkmış Soru', text: 'Bilinci kapalı ancak solunumu ve dolaşımı olan kazazedeye hangi pozisyon verilir?', options: { A: 'Yüzüstü yatış', B: 'Koma (yarı yüzükoyun-yan) pozisyonu', C: 'Oturuş pozisyonu', D: 'Baş aşağı pozisyon' }, correct: 'B', explanation: 'Solunumu ve nabzı olan bilinçsiz kazazedeye hava yolunu açık tutmak için koma pozisyonu verilir.' },
+      { id: 13, category: 'İlk Yardım', source: '2023 e-Sınav Çıkmış Soru', text: 'Omurga yaralanması şüphesi bulunan kazazede araçtan hangi yöntemle çıkarılmalıdır?', options: { A: 'Kollarından çekilerek', B: 'Baş-boyun-gövde ekseni bozulmadan Rentek manevrasıyla', C: 'Sırtına alınarak', D: 'Tek kolla sürüklenerek' }, correct: 'B', explanation: 'Omurga zedelenmesini önlemek için baş-boyun-gövde ekseni düz tutularak Rentek manevrası uygulanır.' },
+      { id: 14, category: 'İlk Yardım', source: '2025 e-Sınav Çıkmış Soru', text: 'Burun kanamasında kazazedeye hangi pozisyon verilmelidir?', options: { A: 'Baş geriye itilip yatırılır', B: 'Baş hafif öne eğilir ve burun kanatları sıkılır', C: 'Yüzüstü yatırılır', D: 'Ayaklar yukarı kaldırılır' }, correct: 'B', explanation: 'Kanın genze akmasını engellemek için baş hafif öne eğilir ve burun kanatları sıkılır.' },
+      { id: 15, category: 'Araç Tekniği', source: '2025 e-Sınav Çıkmış Soru', text: 'Motor çalışırken gösterge panelinde akü şarj ikaz ışığı yanmaya devam ediyorsa neyi gösterir?', options: { A: 'Yakıt azaldığını', B: 'Şarj sisteminde arıza olduğunu', C: 'El freninin çekili olduğunu', D: 'Cam suyunun bittiğini' }, correct: 'B', explanation: 'Çalışan motorda sönmeyen akü ışığı alternatör veya şarj devresinde arıza olduğunu bildirir.' },
+      { id: 16, category: 'Araç Tekniği', source: '2024 e-Sınav Çıkmış Soru', text: 'Hararet göstergesi yükseldiğinde ilk olarak ne yapılmalıdır?', options: { A: 'Motor devri artırılır', B: 'Araç güvenli yere çekilip motor durdurulur, kapak hemen açılmaz', C: 'Soğuk su hemen radyatöre dökülür', D: 'Kalorifer kapatılıp hızlanır' }, correct: 'B', explanation: 'Hararet yükseldiğinde araç durdurulur; buhar yanığını önlemek için radyatör kapağı soğumadan açılmaz.' },
+      { id: 17, category: 'Araç Tekniği', source: '2025 e-Sınav Çıkmış Soru', text: 'Binek araçlarda lastik diş derinliğinin yasal asgari sınırı kaç milimetredir?', options: { A: '1,6 mm', B: '3,0 mm', C: '4,0 mm', D: '5,0 mm' }, correct: 'A', explanation: 'Yasal mevzuata göre binek araçlarda lastik diş derinliği en az 1,6 mm olmalıdır.' },
+      { id: 18, category: 'Araç Tekniği', source: '2024 e-Sınav Çıkmış Soru', text: 'ABS fren sisteminin temel görevi nedir?', options: { A: 'Yakıt tasarrufu sağlamak', B: 'Ani frenlemede tekerleklerin kilitlenmesini önleyip direksiyon hakimiyetini korumak', C: 'Fren balatalarını soğutmak', D: 'Motor yağını pompalamak' }, correct: 'B', explanation: 'ABS, tekerleklerin kızaklamasını önleyerek sürücünün manevra hakimiyetini korumasını sağlar.' },
+      { id: 19, category: 'Trafik Adabı', source: '2025 e-Sınav Çıkmış Soru', text: 'Trafikte empati kurabilen bir sürücüden hangi davranış beklenir?', options: { A: 'Öndeki araca selektör yapmak', B: 'Diğer yol kullanıcılarının hak ve duygularını gözetmek', C: 'Sürekli korna çalmak', D: 'Kendi geçişini her şeyin üstünde tutmak' }, correct: 'B', explanation: 'Empati, diğer sürücü ve yayaların durumunu anlayarak saygılı ve öngörülü davranmaktır.' },
+      { id: 20, category: 'Trafik Adabı', source: '2024 e-Sınav Çıkmış Soru', text: 'Yaşlı, engelli veya çocuk yayaların karşıdan karşıya geçişinde sürücü nasıl davranmalıdır?', options: { A: 'Korna ile acele ettirmelidir', B: 'Hızını azaltıp durarak güvenli geçişlerini sağlamalıdır', C: 'Yanlarından hızlı geçmelidir', D: 'Yaya geçidinde durmamalıdır' }, correct: 'B', explanation: 'Savunmasız yayalara karşı sabırlı davranmak ve güvenli geçişlerini sağlamak trafik adabının gereğidir.' },
+      { id: 21, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki tehlike uyarı levhası hangi durumu bildirir?', options: { A: 'Tramvay Hattı Kavşağı', B: 'Gizli Buzlanma', C: 'Düşük Banket', D: 'Kaygan Yol' }, correct: 'A', explanation: 'Bu üçgen tehlike uyarı işareti, tramvay hattı ile oluşan kavşağa yaklaşıldığını bildirir.', diagram: { kind: 'tramvay' } },
+      { id: 22, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki tehlike uyarı levhasının anlamı nedir?', options: { A: 'Kasisli Yol', B: 'Gizli Buzlanma', C: 'Tehlikeli Eğim (İniş)', D: 'Daralan Yol' }, correct: 'B', explanation: 'Kar/buz kristali simgeli bu uyarı levhası yolda gizli buzlanma riski olduğunu gösterir.', diagram: { kind: 'buzlanma' } },
+      { id: 23, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki tehlike uyarı levhası neyi ifade eder?', options: { A: 'Düşük Banket', B: 'Tek Yönlü Yol', C: 'Sağa Tehlikeli Viraj', D: 'Hastane' }, correct: 'A', explanation: 'Kaplama kenarı ile banket arasındaki kademe farkını gösteren levha Düşük Banket işaretidir.', diagram: { kind: 'banket' } },
+      { id: 24, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki çarpı (X) işaretli tehlike uyarı levhası neyi bildirir?', options: { A: 'Kontrolsüz Demiryolu Geçidi', B: 'Dönel Kavşak', C: 'Yaya Geçidi', D: 'Çıkmaz Sokak' }, correct: 'A', explanation: 'Çarpı simgeli uyarı işareti demiryolu hemzemin geçidine yaklaşıldığını bildirir.', diagram: { kind: 'demiryolu' } },
+      { id: 25, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki tehlike uyarı levhası hangi kavşak türünü gösterir?', options: { A: 'Dönel Kavşak', B: 'Ana Yol - Tali Yol', C: 'Sağdan Ana Yola Giriş', D: 'Soldan Ana Yola Giriş' }, correct: 'A', explanation: 'Dairesel akış oku bulunan bu uyarı işareti ileride Dönel Kavşak bulunduğunu bildirir.', diagram: { kind: 'donel' } },
+      { id: 26, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki tehlike uyarı levhasının anlamı nedir?', options: { A: 'Sağdan Ana Yola Giriş', B: 'Soldan Ana Yola Giriş', C: 'Sola Tehlikeli Viraj', D: 'İki Taraftan Daralan Yol' }, correct: 'A', explanation: 'Sağ koldan ana yola katılım bulunduğunu gösteren levha Sağdan Ana Yola Giriş işaretidir.', diagram: { kind: 'anayol_sag' } },
+      { id: 27, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki tehlike uyarı levhası hangi durumu gösterir?', options: { A: 'Soldan Ana Yola Giriş', B: 'Sağdan Ana Yola Giriş', C: 'Kasisli Yol', D: 'Kaygan Yol' }, correct: 'A', explanation: 'Sol koldan ana yola katılım olduğunu gösteren levha Soldan Ana Yola Giriş işaretidir.', diagram: { kind: 'anayol_sol' } },
+      { id: 28, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki viraj uyarı levhası neyi bildirir?', options: { A: 'Sağa Tehlikeli Viraj', B: 'Sola Tehlikeli Viraj', C: 'Tehlikeli Eğim (Çıkış)', D: 'Tehlikeli Eğim (İniş)' }, correct: 'A', explanation: 'Yolun sağa doğru tehlikeli dönüş yaptığını gösteren uyarı levhasıdır.', diagram: { kind: 'viraj_sag' } },
+      { id: 29, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki viraj uyarı levhası hangi yöne dönüşü bildirir?', options: { A: 'Sola Tehlikeli Viraj', B: 'Sağa Tehlikeli Viraj', C: 'Dönel Kavşak', D: 'Düşük Banket' }, correct: 'A', explanation: 'Yolun sola doğru tehlikeli dönüş yaptığını gösteren uyarı levhasıdır.', diagram: { kind: 'viraj_sol' } },
+      { id: 30, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki eğim levhası neyi ifade eder?', options: { A: 'Tehlikeli Eğim (Çıkış)', B: 'Tehlikeli Eğim (İniş)', C: 'Daralan Kaplama', D: 'Gizli Buzlanma' }, correct: 'A', explanation: 'Yükselen eğimli yola yaklaşıldığını gösteren tehlike uyarı işaretidir.', diagram: { kind: 'egim_cikis' } },
+      { id: 31, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki eğim levhası hangi durumu bildirir?', options: { A: 'Tehlikeli Eğim (İniş)', B: 'Tehlikeli Eğim (Çıkış)', C: 'Kaygan Yol', D: 'Kasisli Yol' }, correct: 'A', explanation: 'İnen eğimli yola yaklaşıldığını gösteren tehlike uyarı işaretidir.', diagram: { kind: 'egim_inis' } },
+      { id: 32, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki tehlike uyarı levhasının anlamı nedir?', options: { A: 'İki Taraftan Daralan Yol', B: 'Dönel Kavşak', C: 'Tramvay Kavşağı', D: 'Tek Yönlü Yol' }, correct: 'A', explanation: 'Kaplamanın her iki yandan daraldığını bildiren tehlike uyarı levhasıdır.', diagram: { kind: 'daralan' } },
+      { id: 33, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki tehlike uyarı levhası neyi uyarır?', options: { A: 'Kasisli / Tümsekli Yol', B: 'Gizli Buzlanma', C: 'Sağdan Ana Yol', D: 'Çıkmaz Sokak' }, correct: 'A', explanation: 'Yolda kasis veya tümsek bulunduğunu bildirir; hız azaltılmalıdır.', diagram: { kind: 'kasis' } },
+      { id: 34, category: 'Levhalar', source: 'Tehlike Uyarı İşaretleri', text: 'Görseldeki tehlike uyarı levhası hangi yol koşulunu bildirir?', options: { A: 'Kaygan Yol', B: 'Düşük Banket', C: 'Hastane', D: 'Yaya Geçidi' }, correct: 'A', explanation: 'Yol yüzeyinin kaygan olabileceğini gösterir; takip mesafesi artırılmalıdır.', diagram: { kind: 'kaygan' } },
+      { id: 35, category: 'Levhalar', source: 'Trafik Bilgi İşaretleri', text: 'Görseldeki mavi zeminli trafik bilgi levhası neyi gösterir?', options: { A: 'Yaya Geçidi (Bilgi)', B: 'Çıkmaz Sokak', C: 'Sağa Tehlikeli Viraj', D: 'Gizli Buzlanma' }, correct: 'A', explanation: 'Mavi kare zeminli yaya geçidi bilgi levhasıdır.', diagram: { kind: 'bilgi_yaya' } },
+      { id: 36, category: 'Levhalar', source: 'Trafik Bilgi İşaretleri', text: 'Görseldeki trafik bilgi levhası neyi bildirir?', options: { A: 'Hastane', B: 'Dönel Kavşak', C: 'Tramvay Hattı', D: 'Tek Yön' }, correct: 'A', explanation: 'Yakında sağlık/hastane tesisi bulunduğunu gösteren trafik bilgi levhasıdır.', diagram: { kind: 'bilgi_hastane' } },
+      { id: 37, category: 'Levhalar', source: 'Trafik Bilgi İşaretleri', text: 'Görseldeki mavi bilgi levhası hangi durumu gösterir?', options: { A: 'Tek Yönlü Yol', B: 'Çıkmaz Sokak', C: 'Kasisli Yol', D: 'Kaygan Yol' }, correct: 'A', explanation: 'Taşıt trafiğinin tek yönde aktığını bildiren trafik bilgi işaretidir.', diagram: { kind: 'bilgi_tek_yon' } },
+      { id: 38, category: 'Levhalar', source: 'Trafik Bilgi İşaretleri', text: 'Görseldeki trafik bilgi levhasının anlamı nedir?', options: { A: 'Çıkmaz Sokak', B: 'Yaya Geçidi', C: 'Hastane', D: 'Sağdan Ana Yola Giriş' }, correct: 'A', explanation: 'Taşıt trafiğine kapalı çıkmaz yolu gösteren trafik bilgi levhasıdır.', diagram: { kind: 'bilgi_cikmaz' } },
+      { id: 39, category: 'Trafik ve Çevre', source: 'Özgün e-Sınav Senaryosu', text: 'Aksine bir işaret yoksa yerleşim yeri dışındaki bölünmüş karayollarında otobüsler için azami hız sınırı kaç km/s’tir?', options: { A: '80 km/s', B: '90 km/s', C: '100 km/s', D: '110 km/s' }, correct: 'B', explanation: 'Yerleşim yeri dışındaki bölünmüş karayollarında otobüslerin azami hız sınırı 90 km/s’tir.' },
+      { id: 40, category: 'Trafik ve Çevre', source: 'Özgün e-Sınav Senaryosu', text: 'Aşağıdaki durumların hangisinde sürücünün aracını durdurup motoru durdurması zorunludur?', options: { A: 'Kırmızı ışıkta 10 saniye beklerken', B: 'Hararet göstergesi tehlikeli bölgeye yükseldiğinde', C: 'Yaya geçidinde yayaya yol verirken', D: 'Yolcu indirirken' }, correct: 'B', explanation: 'Motor harareti yükseldiğinde motorun ciddi hasar görmesini engellemek için güvenli yere çekilip motor stop edilmelidir.' },
+      { id: 41, category: 'Trafik ve Çevre', source: 'Özgün e-Sınav Senaryosu', text: 'Kavşaklara yaklaşırken yerleşim yerlerinde kaç metre, yerleşim yeri dışında kaç metre mesafede şerit değiştirme yasağı uygulanır?', options: { A: '10 m / 50 m', B: '30 m / 150 m', C: '50 m / 200 m', D: '100 m / 300 m' }, correct: 'B', explanation: 'Kavşaklara ve demiryolu geçitlerine yerleşim yerlerinde 30 metre, yerleşim yeri dışında 150 metre kala şerit değiştirilmez.' },
+      { id: 42, category: 'Trafik ve Çevre', source: 'Özgün e-Sınav Senaryosu', text: 'Aşağıdakilerden hangisi trafik kazalarında "kusurlu sayılma halleri"nden biri değildir?', options: { A: 'Kırmızı ışıkta geçmek', B: 'Arkadan çarpmak', C: 'Hız sınırına uyarak şeridinde seyretmek', D: 'Kavşakta geçiş önceliğine uymamak' }, correct: 'C', explanation: 'Kurallara uygun şekilde şeridinde seyreden sürücü kusurlu sayılmaz.' },
+      { id: 43, category: 'Trafik ve Çevre', source: 'Özgün e-Sınav Senaryosu', text: 'Yaya ve okul geçitlerine yaklaşırken sürücülerin yapması gereken en doğru davranış hangisidir?', options: { A: 'Korna çalıp hızlanmak', B: 'Hızını azaltmak ve geçiş hakkını yayalara vermek', C: 'En sol şeride geçmek', D: 'Dörtlü ikaz lambalarını yakmak' }, correct: 'B', explanation: 'Sürücüler yaya ve okul geçitlerine yaklaşırken hızlarını azaltmalı ve yayalara ilk geçiş hakkını vermelidir.' },
+      { id: 44, category: 'Trafik ve Çevre', source: 'Özgün e-Sınav Senaryosu', text: 'Trafik işaret levhalarının bulunduğu yerlerde park etme yasağı levha yönünde ne kadar mesafe için geçerlidir?', options: { A: 'Levhanın önü ve arkası 5 metre', B: 'Levhanın önü ve arkası 15 metre', C: 'Sadece levhanın önü 10 metre', D: 'Sadece levhanın arkası 20 metre' }, correct: 'B', explanation: 'Park etme yasağı levhası bulunan yerlerde levhanın her iki yönünde 15 metre mesafede park edilmez.' },
+      { id: 45, category: 'İlk Yardım', source: 'Özgün e-Sınav Senaryosu', text: 'Kazazedede "şok tablosu" geliştiğini düşündüren bulgulardan biri aşağıdakilerden hangisidir?', options: { A: 'Cildin sıcak, kuru ve kızarık olması', B: 'Huzursuzluk, soğuk ve nemli cilt, hızlı ve yüzeysel solunum', C: 'Yüksek ateş ve terlemenin kesilmesi', D: 'Göz bebeklerinin küçülmesi' }, correct: 'B', explanation: 'Şokta cilt soğuk ve nemli olur, nabız hızlanır, solunum sıklaşır ve huzursuzluk görülür.' },
+      { id: 46, category: 'İlk Yardım', source: 'Özgün e-Sınav Senaryosu', text: 'Şok pozisyonunda kazazedenin ayakları yerden kaç santimetre yukarı kaldırılır?', options: { A: '5 - 10 cm', B: '15 - 20 cm', C: '30 cm', D: '50 - 60 cm' }, correct: 'C', explanation: 'Şok pozisyonunda kazazedenin ayakları yaklaşık 30 cm yukarı kaldırılır.' },
+      { id: 47, category: 'İlk Yardım', source: 'Özgün e-Sınav Senaryosu', text: 'Bilinç kontrolü yetişkinlerde hangi yöntemle ve nasıl yapılır?', options: { A: 'Yüksek sesle bağırıp sarsarak', B: 'Omuzlarına hafifçe dokunup "İyi misiniz?" diye sorarak', C: 'Yüzüne su serperek', D: 'Nabzını kontrol etmeden hemen kalp masajına başlayarak' }, correct: 'B', explanation: 'Yetişkinlerde bilinç kontrolü omuzlara hafifçe dokunarak ve "İyi misiniz?" diye sorarak yapılır.' },
+      { id: 48, category: 'İlk Yardım', source: 'Özgün e-Sınav Senaryosu', text: 'Yanık vakalarında ilk yardım uygulamasında aşağıdakilerden hangisi kesinlikle yapılmamalıdır?', options: { A: 'Yanık bölgeyi en az 15-20 dakika soğuk su altında tutmak', B: 'Su toplamış kabarcıkları patlatmak veya diş macunu/yoğurt sürmek', C: 'Yanık alandaki takı ve dar giysileri nazikçe çıkarmak', D: 'Üzerini temiz, nemli steril bezle örtmek' }, correct: 'B', explanation: 'Yanık kabarcıkları patlatılmamalı ve yoğurt, yağ, diş macunu gibi maddeler sürülmemelidir.' },
+      { id: 49, category: 'İlk Yardım', source: 'Özgün e-Sınav Senaryosu', text: 'Kırık şüphesi olan bir uzuvda ilk yardımcının temel amacı nedir?', options: { A: 'Kemiği elle yerine oturtmaya çalışmak', B: 'Hareket ettirmeden atel veya sert malzeme ile tespit etmek', C: 'Masaj yaparak ağrıyı azaltmak', D: 'Sıcak uygulama yapmak' }, correct: 'B', explanation: 'Kırık bölgesini oynatmadan tespit etmek çevre doku ve sinir yaralanmalarını önler.' },
+      { id: 50, category: 'İlk Yardım', source: 'Özgün e-Sınav Senaryosu', text: 'Bebeklerde (0-1 yaş) solunum yolu tam tıkanıklığında yabancı cisim nasıl çıkarılmaya çalışılır?', options: { A: 'Karın bölgesine sert Heimlich basısı uygulanır', B: 'Bebek yüzüstü ön kola yatırılıp kürek kemikleri arasına 5 kez vurulur, ardından göğüs basısı uygulanır', C: 'Parmakla kör dalış yapılarak cisim çekilir', D: 'Baş aşağı tutularak sallanır' }, correct: 'B', explanation: 'Bebeklerde sırt vuruşu ve göğüs basısı dönüşümlü uygulanır.' },
+      { id: 51, category: 'Araç Tekniği', source: 'Özgün e-Sınav Senaryosu', text: 'Aracın lastik hava basınçlarının normalden düşük olması aşağıdakilerden hangisine yol açar?', options: { A: 'Yakıt tüketiminin azalmasına', B: 'Lastik yanaklarının aşırı ısınmasına ve yakıt tüketiminin artmasına', C: 'Fren mesafesinin kısalmasına', D: 'Direksiyonun hafiflemesine' }, correct: 'B', explanation: 'Düşük lastik basıncı lastik ısınmasını ve yakıt tüketimini artırır.' },
+      { id: 52, category: 'Araç Tekniği', source: 'Özgün e-Sınav Senaryosu', text: 'Katalitik konvertörün temel işlevi nedir?', options: { A: 'Aküyü şarj etmek', B: 'Egzoz gazındaki zararlı emisyonları azaltmak', C: 'Motor yağını soğutmak', D: 'Yakıtı depoya geri göndermek' }, correct: 'B', explanation: 'Katalitik konvertör egzoz gazındaki zararlı emisyonları azaltır.' },
+      { id: 53, category: 'Araç Tekniği', source: 'Özgün e-Sınav Senaryosu', text: 'Motor yağ lambası seyir halindeyken yanarsa sürücü ne yapmalıdır?', options: { A: 'Yoluna devam edip ilk serviste baktırmalıdır', B: 'Derhal güvenli bir yere durup motoru stop etmeli ve yağ seviyesini kontrol etmelidir', C: 'Vites küçültüp motor devrini yükseltmelidir', D: 'Sadece cam silecek suyunu tamamlamalıdır' }, correct: 'B', explanation: 'Yağ basınç ikaz ışığı yandığında motoru hemen durdurmak gerekir.' },
+      { id: 54, category: 'Araç Tekniği', source: 'Özgün e-Sınav Senaryosu', text: 'Aşağıdakilerden hangisi aracın periyodik bakımında düzenli kontrol edilmesi gereken sıvılardan biri değildir?', options: { A: 'Motor yağı', B: 'Fren hidroliği', C: 'Radyatör soğutma suyu', D: 'Şanzıman içindeki hidrolik direksiyon pompası yakıtı' }, correct: 'D', explanation: 'Motor yağı, fren hidroliği ve soğutma suyu düzenli kontrol edilir.' },
+      { id: 55, category: 'Araç Tekniği', source: 'Özgün e-Sınav Senaryosu', text: 'Frene basıldığında aracın bir tarafa çekmesinin olası nedenlerinden biri hangisidir?', options: { A: 'Ön cam silecek lastiklerinin eskimesi', B: 'Fren balatalarının eşit aşınmaması veya lastik basınç farkı', C: 'Radyatör kapağının gevşek olması', D: 'Klima gazının azalması' }, correct: 'B', explanation: 'Fren tutuş veya lastik basınç dengesizliği aracın bir tarafa çekmesine neden olur.' },
+      { id: 56, category: 'Trafik Adabı', source: 'Özgün e-Sınav Senaryosu', text: 'Yoğun trafikte sabırsız davranıp emniyet şeridini kullanan bir sürücü hangi değeri ihlal etmiş olur?', options: { A: 'Toplumsal sorumluluk ve kamu hakkı', B: 'Ekonomik verimlilik', C: 'Araç bakım disiplini', D: 'Hız sabitleme kuralı' }, correct: 'A', explanation: 'Emniyet şeridi acil müdahale araçları içindir; keyfi kullanım kamu hakkını ihlal eder.' },
+      { id: 57, category: 'Trafik Adabı', source: 'Özgün e-Sınav Senaryosu', text: 'Trafikte "hoşgörü" sahibi bir sürücü hangi durumda en doğru yaklaşımı sergiler?', options: { A: 'Küçük bir hata yapan sürücüye korna ve selektörle tepki verir', B: 'İnsanların hata yapabileceğini kabul ederek riski büyütecek tepkilerden kaçınır', C: 'Dar yolda aracını inatla ortalar', D: 'Kendi kurallarını diğerlerinin üzerine koyar' }, correct: 'B', explanation: 'Hoşgörü, trafikte gerginliği tırmandırmadan güvenliği öncelemektir.' },
+      { id: 58, category: 'Trafik Adabı', source: 'Özgün e-Sınav Senaryosu', text: 'Sürücünün yorgun veya uykusuzken direksiyon başına geçmesinin temel sonucu nedir?', options: { A: 'Reflekslerin güçlenmesi', B: 'Dikkat ve algının azalmasıyla kaza riskinin artması', C: 'Görüş açısının genişlemesi', D: 'Yakıt tüketiminin düşmesi' }, correct: 'B', explanation: 'Yorgunluk ve uykusuzluk dikkat dağınıklığı ve kaza riskini artırır.' },
+      { id: 59, category: 'Trafik Adabı', source: 'Özgün e-Sınav Senaryosu', text: 'Trafik kültürünün gelişmesinde aşağıdakilerden hangisi olumlu rol oynar?', options: { A: 'Kuralları yalnızca ceza korkusuyla uygulamak', B: 'Kuralları ortak yaşam güvenliği için içselleştirmek', C: 'Ayrıcalık talep etmek', D: 'Yayaları yolun dışında saymak' }, correct: 'B', explanation: 'Sürdürülebilir trafik kültürü kuralların içselleştirilmesiyle oluşur.' }
+    ];
+
+    var QUESTION_BANK = Array.from({ length: 130 }, function (_, i) {
+      var base = BASE_QUESTIONS[i % BASE_QUESTIONS.length];
+      var cycle = Math.floor(i / BASE_QUESTIONS.length);
+      return {
+        id: i + 1,
+        category: base.category,
+        source: cycle === 0 ? base.source : base.source + ' • Varyasyon ' + (cycle + 1),
+        text: cycle === 0 ? base.text : '(' + (cycle + 1) + '. Tur) ' + base.text,
+        options: base.options,
+        correct: base.correct,
+        explanation: base.explanation,
+        diagram: base.diagram || null
+      };
+    });
+
+    var EXAM_DURATION_SECONDS = 45 * 60;
+    var PASS_SCORE = 70;
+    var state = {
+      currentScreen: 'home', instantFeedbackEnabled: false, history: [], mistakeIds: [], achievements: [],
+      examQuestions: [], examTitle: 'MEB 45 Dakikalık e-Sınav', currentQuestionIndex: 0, userAnswers: {},
+      flaggedIds: [], remainingSeconds: EXAM_DURATION_SECONDS, isPaused: false, timerIntervalId: null,
+      lastResult: null, isGeneralExam: true, showAllReviewQuestions: false
+    };
+
+    var els = {
+      screens: { home: document.getElementById('screen-home'), exam: document.getElementById('screen-exam'), result: document.getElementById('screen-result') },
+      homeBankCount: document.getElementById('homeBankCount'), headerBankCountText: document.getElementById('headerBankCountText'),
+      btnOpenRulesModal: document.getElementById('btnOpenRulesModal'), rulesOverlay: document.getElementById('rulesOverlay'), btnCloseRulesModal: document.getElementById('btnCloseRulesModal'),
+      btnMarathonTitle: document.getElementById('btnMarathonTitle'), btnMarathonSub: document.getElementById('btnMarathonSub'),
+      homeAvgScore: document.getElementById('homeAvgScore'), homeBestScore: document.getElementById('homeBestScore'), homeMistakeCount: document.getElementById('homeMistakeCount'),
+      btnStartMainExam: document.getElementById('btnStartMainExam'), btnStartMarathon100: document.getElementById('btnStartMarathon100'),
+      btnStartSignTest: document.getElementById('btnStartSignTest'), btnStartMistakes: document.getElementById('btnStartMistakes'),
+      btnToggleSignGallery: document.getElementById('btnToggleSignGallery'), btnCloseSignGallery: document.getElementById('btnCloseSignGallery'),
+      signGalleryCard: document.getElementById('signGalleryCard'), signGalleryGrid: document.getElementById('signGalleryGrid'),
+      topicChips: document.querySelectorAll('.topic-chip'), historyList: document.getElementById('historyList'), btnClearHistory: document.getElementById('btnClearHistory'),
+      xpLevelBadge: document.getElementById('xpLevelBadge'), xpBestNet: document.getElementById('xpBestNet'), xpTotalNet: document.getElementById('xpTotalNet'),
+      xpBestScore: document.getElementById('xpBestScore'), xpAchievementList: document.getElementById('xpAchievementList'),
+      themeButtons: document.querySelectorAll('[data-theme-select]'),
+      timerPill: document.getElementById('timerPill'), timerText: document.getElementById('timerText'),
+      btnPauseExam: document.getElementById('btnPauseExam'), btnFinishExam: document.getElementById('btnFinishExam'),
+      questionNavStrip: document.getElementById('questionNavStrip'), questionCounter: document.getElementById('questionCounter'),
+      questionCategory: document.getElementById('questionCategory'), questionSource: document.getElementById('questionSource'),
+      btnToggleInstantFeedback: document.getElementById('btnToggleInstantFeedback'), questionFlagTag: document.getElementById('questionFlagTag'),
+      questionDiagramBox: document.getElementById('questionDiagramBox'), questionDiagramSvg: document.getElementById('questionDiagramSvg'),
+      questionDiagramCaption: document.getElementById('questionDiagramCaption'), questionText: document.getElementById('questionText'),
+      optionsContainer: document.getElementById('optionsContainer'), instantFeedbackBox: document.getElementById('instantFeedbackBox'),
+      btnPrevQuestion: document.getElementById('btnPrevQuestion'), btnToggleFlag: document.getElementById('btnToggleFlag'), btnNextQuestion: document.getElementById('btnNextQuestion'),
+      resultBanner: document.getElementById('resultBanner'), resultStatusTag: document.getElementById('resultStatusTag'),
+      resultScore: document.getElementById('resultScore'), resultSubText: document.getElementById('resultSubText'),
+      summaryCorrect: document.getElementById('summaryCorrect'), summaryWrong: document.getElementById('summaryWrong'), summaryBlank: document.getElementById('summaryBlank'),
+      categoryBreakdownList: document.getElementById('categoryBreakdownList'), reviewList: document.getElementById('reviewList'),
+      reviewCountLabel: document.getElementById('reviewCountLabel'), btnToggleAllReview: document.getElementById('btnToggleAllReview'),
+      btnBackHome: document.getElementById('btnBackHome'), btnRetryExam: document.getElementById('btnRetryExam'),
+      pauseOverlay: document.getElementById('pauseOverlay'), btnResumeExam: document.getElementById('btnResumeExam'),
+      btnQuitToHome: document.getElementById('btnQuitToHome'), toastBanner: document.getElementById('toastBanner')
+    };
+
+    function showToast(msg) {
+      els.toastBanner.textContent = msg;
+      els.toastBanner.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(function () { els.toastBanner.classList.remove('show'); }, 2000);
+    }
+
+    function applyTheme(themeName, notify) {
+      var validThemes = ['light', 'dark', 'emerald'];
+      var chosen = validThemes.indexOf(themeName) >= 0 ? themeName : 'light';
+      document.body.setAttribute('data-theme', chosen);
+      for (var i = 0; i < els.themeButtons.length; i++) {
+        var btn = els.themeButtons[i];
+        btn.classList.toggle('active', btn.getAttribute('data-theme-select') === chosen);
+      }
+      try { localStorage.setItem(STORAGE_KEYS.THEME, chosen); } catch (err) {}
+      if (notify) showToast(chosen === 'dark' ? 'Koyu tema uygulandı.' : chosen === 'emerald' ? 'Zümrüt tema uygulandı.' : 'Açık tema uygulandı.');
+    }
+
+    function loadOfflineData() {
+      try {
+        state.history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+        state.mistakeIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.MISTAKES) || '[]');
+        state.achievements = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACHIEVEMENTS) || '[]');
+        applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'light', false);
+      } catch (err) {
+        state.history = []; state.mistakeIds = []; state.achievements = []; applyTheme('light', false);
+      }
+    }
+
+    function saveOfflineData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history.slice(0, 25)));
+        localStorage.setItem(STORAGE_KEYS.MISTAKES, JSON.stringify(state.mistakeIds));
+        localStorage.setItem(STORAGE_KEYS.ACHIEVEMENTS, JSON.stringify(state.achievements.slice(0, 50)));
+      } catch (err) {}
+    }
+
+    function pad2(n) { return n < 10 ? '0' + n : String(n); }
+    function formatSystemClock(d) {
+      d = d || new Date();
+      return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + ' • Saat ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    }
+    function calculateNet(c, w) { return Math.max(0, Number((c - w * 0.25).toFixed(2))); }
+    function shuffleArray(list) {
+      var arr = list.slice();
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+
+    function buildMebCategoricalExam(totalTarget) {
+      var target = totalTarget || 50;
+      var quotas = [
+        { category: 'Trafik ve Çevre', count: 20 }, { category: 'İlk Yardım', count: 10 },
+        { category: 'Araç Tekniği', count: 8 }, { category: 'Trafik Adabı', count: 6 }, { category: 'Levhalar', count: 6 }
+      ];
+      var selectedIds = {}, pickedAll = [];
+      for (var q = 0; q < quotas.length; q++) {
+        var pool = shuffleArray(QUESTION_BANK.filter(function (x) { return x.category === quotas[q].category; }));
+        var sub = pool.slice(0, quotas[q].count);
+        for (var p = 0; p < sub.length; p++) { selectedIds[sub[p].id] = true; pickedAll.push(sub[p]); }
+      }
+      if (pickedAll.length < target) {
+        var rem = shuffleArray(QUESTION_BANK.filter(function (x) { return !selectedIds[x.id]; }));
+        while (pickedAll.length < target && rem.length) pickedAll.push(rem.pop());
+      }
+      return pickedAll.slice(0, target);
+    }
+
+    function formatTime(sec) { var s = Math.max(0, sec); return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60); }
+    function switchScreen(name) {
+      state.currentScreen = name;
+      ['home', 'exam', 'result'].forEach(function (k) { els.screens[k].classList.toggle('active', k === name); });
+      if (name === 'home') renderHomeStats();
+      else if (name === 'exam') { renderCurrentQuestion(); renderQuestionNavigator(); updateTimerUI(); }
+      else if (name === 'result') renderResultScreen();
+    }
+
+    function renderSignGallery() {
+      els.signGalleryGrid.innerHTML = SIGN_CATALOG.map(function (item) {
+        return '<div class="sign-item-card">' + renderSignSvg(item.kind) + '<div class="sign-item-title">' + item.title + '</div><div class="sign-item-desc">' + item.desc + '</div></div>';
+      }).join('');
+    }
+
+    function renderHomeStats() {
+      var totalCount = QUESTION_BANK.length;
+      els.homeBankCount.textContent = totalCount + ' Soru';
+      els.headerBankCountText.textContent = String(totalCount);
+      els.btnMarathonTitle.textContent = totalCount + ' Soru Karma';
+      els.btnMarathonSub.textContent = 'Tüm karma soru havuzu (' + totalCount + ' soru)';
+      for (var i = 0; i < els.topicChips.length; i++) {
+        var topic = els.topicChips[i].getAttribute('data-topic');
+        var cnt = QUESTION_BANK.filter(function (q) { return q.category === topic; }).length;
+        els.topicChips[i].textContent = topic + ' (' + cnt + ')';
+      }
+      els.homeMistakeCount.textContent = String(state.mistakeIds.length);
+      if (!state.history.length) {
+        els.homeAvgScore.textContent = '--'; els.homeBestScore.textContent = '--';
+        els.historyList.innerHTML = '<div class="history-item"><span style="color:var(--text-muted);">Henüz kayıtlı sınav sonucu yok.</span></div>';
+        renderExperienceSection(); return;
+      }
+      var sum = 0, best = 0;
+      state.history.forEach(function (h) { sum += h.score; if (h.score > best) best = h.score; });
+      els.homeAvgScore.textContent = Math.round(sum / state.history.length) + ' P';
+      els.homeBestScore.textContent = best + ' P';
+      els.historyList.innerHTML = state.history.slice(0, 6).map(function (h) {
+        return '<div class="history-item"><div><div style="font-weight:700;">' + h.title + '</div><div style="font-size:10px; color:var(--text-muted);">' + h.dateStr + ' • ' + h.correct + 'D ' + h.wrong + 'Y ' + h.blank + 'B</div></div><span class="history-score ' + (h.passed ? 'pass' : 'fail') + '">' + h.score + ' Puan</span></div>';
+      }).join('');
+      renderExperienceSection();
+    }
+
+    function renderExperienceSection() {
+      var logs = state.achievements || [];
+      if (!logs.length) {
+        els.xpLevelBadge.textContent = 'Seviye 1 • 0 TP'; els.xpBestNet.textContent = '0.00 Net';
+        els.xpTotalNet.textContent = '0.00 Net'; els.xpBestScore.textContent = '--';
+        els.xpAchievementList.innerHTML = '<div class="xp-log-item"><span style="color:var(--text-muted);">Henüz başarı kaydı yok.</span></div>';
+        return;
+      }
+      var bestNet = 0, totalNet = 0, bestScore = 0;
+      logs.forEach(function (l) { var n = Number(l.net || 0), s = Number(l.score || 0); totalNet += n; if (n > bestNet) bestNet = n; if (s > bestScore) bestScore = s; });
+      totalNet = Number(totalNet.toFixed(2));
+      var xp = Math.round(totalNet * 10 + logs.length * 25);
+      els.xpLevelBadge.textContent = 'Seviye ' + Math.max(1, Math.floor(xp / 150) + 1) + ' • ' + xp + ' TP';
+      els.xpBestNet.textContent = bestNet.toFixed(2) + ' Net';
+      els.xpTotalNet.textContent = totalNet.toFixed(2) + ' Net';
+      els.xpBestScore.textContent = bestScore + ' Puan';
+      els.xpAchievementList.innerHTML = logs.slice(0, 12).map(function (item) {
+        return '<div class="xp-log-item"><div><div class="xp-log-title">' + (item.recordBadge ? '🏅 ' : '📈 ') + item.examTitle + '</div><div class="xp-log-meta">🕒 ' + item.timestampLabel + ' • ' + item.correct + 'D / ' + item.wrong + 'Y / ' + item.blank + 'B</div></div><div class="xp-log-badges"><span class="xp-net-tag">' + Number(item.net).toFixed(2) + ' Net</span><span class="xp-score-tag">' + item.score + ' Puan</span></div></div>';
+      }).join('');
+    }
+
+    function startTimer() {
+      stopTimer(); state.isPaused = false; els.pauseOverlay.classList.remove('visible');
+      state.timerIntervalId = setInterval(function () {
+        if (state.isPaused) return;
+        state.remainingSeconds -= 1; updateTimerUI();
+        if (state.remainingSeconds <= 0) { stopTimer(); finishExam(true); }
+      }, 1000);
+    }
+    function stopTimer() { if (state.timerIntervalId) { clearInterval(state.timerIntervalId); state.timerIntervalId = null; } }
+    function updateTimerUI() {
+      els.timerText.textContent = formatTime(state.remainingSeconds);
+      els.timerPill.classList.remove('warning', 'danger');
+      if (state.remainingSeconds <= 120) els.timerPill.classList.add('danger');
+      else if (state.remainingSeconds <= 300) els.timerPill.classList.add('warning');
+    }
+
+    function startExam(questions, title, durationSec, isGeneral) {
+      state.examQuestions = questions; state.examTitle = title || 'MEB 45 Dakikalık e-Sınav';
+      state.isGeneralExam = isGeneral !== false; state.currentQuestionIndex = 0; state.userAnswers = {};
+      state.flaggedIds = []; state.remainingSeconds = durationSec || EXAM_DURATION_SECONDS; state.showAllReviewQuestions = false;
+      switchScreen('exam'); startTimer();
+    }
+
+    function renderQuestionNavigator() {
+      els.questionNavStrip.innerHTML = '';
+      state.examQuestions.forEach(function (q, i) {
+        var dot = document.createElement('button');
+        dot.type = 'button'; dot.className = 'q-nav-dot'; dot.textContent = String(i + 1);
+        if (state.userAnswers[q.id]) dot.classList.add('answered');
+        if (state.flaggedIds.indexOf(q.id) >= 0) dot.classList.add('flagged');
+        if (i === state.currentQuestionIndex) dot.classList.add('current');
+        dot.addEventListener('click', function () { state.currentQuestionIndex = i; renderCurrentQuestion(); renderQuestionNavigator(); });
+        els.questionNavStrip.appendChild(dot);
+      });
+    }
+
+    function renderCurrentQuestion() {
+      var total = state.examQuestions.length; if (!total) return;
+      var idx = state.currentQuestionIndex, q = state.examQuestions[idx];
+      var selectedOption = state.userAnswers[q.id] || null;
+      var isFlagged = state.flaggedIds.indexOf(q.id) >= 0;
+
+      els.questionCounter.textContent = 'Soru ' + (idx + 1) + ' / ' + total;
+      els.questionCategory.textContent = q.category;
+      els.questionSource.textContent = q.source || 'MEB Çıkmış Soru';
+      els.questionFlagTag.classList.toggle('visible', isFlagged);
+      els.btnToggleFlag.classList.toggle('active', isFlagged);
+      els.btnToggleFlag.textContent = isFlagged ? '🔖 İşaretli' : '🔖 İşaretle';
+      els.btnToggleInstantFeedback.classList.toggle('active', state.instantFeedbackEnabled);
+      els.questionText.textContent = q.text;
+
+      if (q.diagram) {
+        els.questionDiagramBox.classList.add('visible');
+        els.questionDiagramSvg.innerHTML = renderSignSvg(q.diagram.kind);
+        els.questionDiagramCaption.style.display = 'none';
+      } else {
+        els.questionDiagramBox.classList.remove('visible');
+        els.questionDiagramSvg.innerHTML = '';
+      }
+
+      els.optionsContainer.innerHTML = '';
+      var showInstant = state.instantFeedbackEnabled && Boolean(selectedOption);
+      ['A', 'B', 'C', 'D'].forEach(function (letter) {
+        if (!q.options[letter]) return;
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'option-btn';
+        if (selectedOption === letter) btn.classList.add('selected');
+        if (showInstant) {
+          if (letter === q.correct) btn.classList.add('instant-correct');
+          else if (selectedOption === letter) btn.classList.add('instant-wrong');
+        }
+        btn.innerHTML = '<span class="option-letter">' + letter + '</span><span>' + q.options[letter] + '</span>';
+        btn.addEventListener('click', function () { state.userAnswers[q.id] = letter; renderCurrentQuestion(); renderQuestionNavigator(); });
+        els.optionsContainer.appendChild(btn);
+      });
+
+      if (showInstant) {
+        var ok = selectedOption === q.correct;
+        els.instantFeedbackBox.className = 'instant-feedback-box visible ' + (ok ? 'correct' : 'wrong');
+        els.instantFeedbackBox.innerHTML = ok
+          ? '<strong>✅ Doğru Cevap (' + q.correct + ')!</strong> ' + q.explanation
+          : '<strong>❌ Yanlış Seçim!</strong> Doğru cevap <strong>' + q.correct + ') ' + q.options[q.correct] + '</strong>. ' + q.explanation;
+      } else {
+        els.instantFeedbackBox.className = 'instant-feedback-box';
+        els.instantFeedbackBox.innerHTML = '';
+      }
+      els.btnPrevQuestion.disabled = idx === 0;
+      els.btnNextQuestion.disabled = idx === total - 1;
+    }
+
+    function finishExam(autoByTime) {
+      stopTimer();
+      var questions = state.examQuestions, correct = 0, wrong = 0, blank = 0, newMistakes = [], catStats = {};
+      questions.forEach(function (q) {
+        if (!catStats[q.category]) catStats[q.category] = { total: 0, correct: 0 };
+        catStats[q.category].total += 1;
+        var ans = state.userAnswers[q.id];
+        if (!ans) blank += 1;
+        else if (ans === q.correct) { correct += 1; catStats[q.category].correct += 1; }
+        else { wrong += 1; newMistakes.push(q.id); }
+      });
+      var score = Math.round((correct / Math.max(1, questions.length)) * 100);
+      var passed = score >= PASS_SCORE;
+      var net = calculateNet(correct, wrong);
+      var prevBest = state.achievements.reduce(function (m, a) { return Math.max(m, Number(a.net || 0)); }, 0);
+      var now = new Date();
+      var answersCopy = Object.assign({}, state.userAnswers);
+
+      state.lastResult = { questions: questions, answers: answersCopy, correct: correct, wrong: wrong, blank: blank, score: score, passed: passed, net: net, catStats: catStats, autoByTime: Boolean(autoByTime) };
+      state.history.unshift({ id: Date.now(), title: state.examTitle, dateStr: pad2(now.getDate()) + '.' + pad2(now.getMonth() + 1) + '.' + now.getFullYear(), score: score, correct: correct, wrong: wrong, blank: blank, passed: passed });
+      if (state.isGeneralExam) {
+        state.achievements.unshift({ id: Date.now() + 1, examTitle: state.examTitle, net: net, score: score, correct: correct, wrong: wrong, blank: blank, timestampLabel: formatSystemClock(now), recordBadge: net > prevBest });
+      }
+      var merged = {};
+      state.mistakeIds.concat(newMistakes).forEach(function (id) { merged[id] = true; });
+      questions.forEach(function (q) { if (state.userAnswers[q.id] === q.correct) delete merged[q.id]; });
+      state.mistakeIds = Object.keys(merged).map(Number);
+      saveOfflineData();
+      switchScreen('result');
+    }
+
+    function renderResultScreen() {
+      var res = state.lastResult; if (!res) return;
+      els.resultBanner.className = 'result-banner ' + (res.passed ? 'pass' : 'fail');
+      els.resultStatusTag.textContent = res.passed ? 'TEBRİKLER — GEÇTİNİZ' : 'BARAJIN ALTINDA KALDINIZ';
+      els.resultScore.textContent = res.score + ' Puan';
+      els.resultSubText.textContent = res.autoByTime ? 'Süre dolduğu için sınav otomatik tamamlandı' : 'Geçme barajı ' + PASS_SCORE + ' puan • Net: ' + Number(res.net || 0).toFixed(2);
+      els.summaryCorrect.textContent = String(res.correct);
+      els.summaryWrong.textContent = String(res.wrong);
+      els.summaryBlank.textContent = String(res.blank);
+
+      els.categoryBreakdownList.innerHTML = Object.keys(res.catStats).map(function (cat) {
+        var st = res.catStats[cat], pct = Math.round((st.correct / Math.max(1, st.total)) * 100);
+        return '<div class="cat-row"><div class="cat-row-top"><span>' + cat + '</span><span>' + st.correct + '/' + st.total + ' (%' + pct + ')</span></div><div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div></div>';
+      }).join('');
+
+      var answered = res.questions.map(function (q, i) { return { question: q, orderNo: i + 1 }; }).filter(function (e) { return Boolean(res.answers[e.question.id]); });
+      var list = state.showAllReviewQuestions ? res.questions.map(function (q, i) { return { question: q, orderNo: i + 1 }; }) : answered;
+      els.reviewCountLabel.textContent = state.showAllReviewQuestions ? ('Tümü (' + res.questions.length + ' Soru)') : (answered.length + ' / ' + res.questions.length + ' Cevaplanan');
+      els.btnToggleAllReview.textContent = state.showAllReviewQuestions ? 'Sadece Tıkladıklarımı Göster' : 'Tüm Cevapları Göster';
+
+      if (!list.length) {
+        els.reviewList.innerHTML = '<div class="review-card"><p class="review-exp">Henüz cevapladığın soru bulunmuyor. Tüm soruları incelemek için "Tüm Cevapları Göster" butonuna basabilirsin.</p></div>';
+        return;
+      }
+      els.reviewList.innerHTML = list.map(function (entry) {
+        var q = entry.question, ua = res.answers[q.id];
+        var st = ua === q.correct ? '<span class="tag-correct">✓ Doğru (' + ua + ')</span>' : ua ? '<span class="tag-wrong">✕ Senin Cevabın: ' + ua + '</span> • <span class="tag-correct">Doğru: ' + q.correct + '</span>' : '<span class="tag-blank">Boş</span> • <span class="tag-correct">Doğru: ' + q.correct + '</span>';
+        return '<div class="review-card"><p class="review-q">' + entry.orderNo + '. ' + q.text + '</p><div class="review-ans-row">' + st + '</div><p class="review-exp">' + q.explanation + '</p></div>';
+      }).join('');
+    }
+
+    els.btnStartMainExam.addEventListener('click', function () { startExam(buildMebCategoricalExam(50), 'MEB 45 Dakikalık e-Sınav', 45 * 60, true); });
+    els.btnStartMarathon100.addEventListener('click', function () { startExam(shuffleArray(QUESTION_BANK), QUESTION_BANK.length + ' Soruluk Karma Maraton', 90 * 60, true); });
+    els.btnStartSignTest.addEventListener('click', function () { startExam(shuffleArray(QUESTION_BANK.filter(function (q) { return q.category === 'Levhalar'; })), 'Levha Tanıma Testi', 20 * 60, false); });
+    els.btnStartMistakes.addEventListener('click', function () {
+      if (!state.mistakeIds.length) { showToast('Hata defterinde henüz yanlış soru yok.'); return; }
+      startExam(shuffleArray(QUESTION_BANK.filter(function (q) { return state.mistakeIds.indexOf(q.id) >= 0; })), 'Hata Defteri Testi', 25 * 60, false);
+    });
+    els.btnOpenRulesModal.addEventListener('click', function () { els.rulesOverlay.classList.add('visible'); });
+    els.btnCloseRulesModal.addEventListener('click', function () { els.rulesOverlay.classList.remove('visible'); });
+    els.btnToggleSignGallery.addEventListener('click', function () { els.signGalleryCard.style.display = els.signGalleryCard.style.display === 'none' ? 'flex' : 'none'; });
+    els.btnCloseSignGallery.addEventListener('click', function () { els.signGalleryCard.style.display = 'none'; });
+    els.topicChips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var topic = chip.getAttribute('data-topic');
+        var f = QUESTION_BANK.filter(function (q) { return q.category === topic; });
+        startExam(shuffleArray(f), topic + ' Testi (' + f.length + ' Soru)', 25 * 60, false);
+      });
+    });
+    els.btnClearHistory.addEventListener('click', function () { state.history = []; state.mistakeIds = []; state.achievements = []; saveOfflineData(); renderHomeStats(); showToast('Geçmiş temizlendi.'); });
+    els.btnToggleInstantFeedback.addEventListener('click', function () { state.instantFeedbackEnabled = !state.instantFeedbackEnabled; renderCurrentQuestion(); });
+    els.btnPauseExam.addEventListener('click', function () { state.isPaused = true; els.pauseOverlay.classList.add('visible'); });
+    els.btnResumeExam.addEventListener('click', function () { state.isPaused = false; els.pauseOverlay.classList.remove('visible'); });
+    els.btnQuitToHome.addEventListener('click', function () { stopTimer(); els.pauseOverlay.classList.remove('visible'); switchScreen('home'); });
+    els.btnFinishExam.addEventListener('click', function () { finishExam(false); });
+    els.btnPrevQuestion.addEventListener('click', function () { if (state.currentQuestionIndex > 0) { state.currentQuestionIndex -= 1; renderCurrentQuestion(); renderQuestionNavigator(); } });
+    els.btnNextQuestion.addEventListener('click', function () { if (state.currentQuestionIndex < state.examQuestions.length - 1) { state.currentQuestionIndex += 1; renderCurrentQuestion(); renderQuestionNavigator(); } });
+    els.btnToggleFlag.addEventListener('click', function () {
+      var q = state.examQuestions[state.currentQuestionIndex]; if (!q) return;
+      var i = state.flaggedIds.indexOf(q.id); if (i >= 0) state.flaggedIds.splice(i, 1); else state.flaggedIds.push(q.id);
+      renderCurrentQuestion(); renderQuestionNavigator();
+    });
+    els.btnBackHome.addEventListener('click', function () { switchScreen('home'); });
+    els.btnToggleAllReview.addEventListener('click', function () { state.showAllReviewQuestions = !state.showAllReviewQuestions; renderResultScreen(); });
+    els.btnRetryExam.addEventListener('click', function () { startExam(buildMebCategoricalExam(50), 'MEB 45 Dakikalık e-Sınav', 45 * 60, true); });
+    els.themeButtons.forEach(function (btn) { btn.addEventListener('click', function () { applyTheme(btn.getAttribute('data-theme-select'), true); }); });
+
+    loadOfflineData(); renderSignGallery(); renderHomeStats();
+  </script>
+</body>
+</html>
