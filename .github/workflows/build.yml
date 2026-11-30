@@ -9,6 +9,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Tailwind CSS'i derleyip uygulamanın içine göm (internetsiz çalışma)
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Tailwind CSS derle
+        run: npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i tailwind.input.css -o app/src/main/assets/tailwind.css --minify
+      - name: Derlenen CSS'i depoya kaydet
+        run: |
+          if [ -n "$(git status --porcelain app/src/main/assets/tailwind.css)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app/src/main/assets/tailwind.css
+            git commit -m "tailwind.css yeniden derlendi"
+            git push
+          fi
+
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4

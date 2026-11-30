@@ -4,68 +4,9 @@
     android:layout_height="match_parent"
     android:background="#F8FAFC">
 
-    <LinearLayout
-        android:id="@+id/licenseGateLayout"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="24dp"
-        android:visibility="gone">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="KPSS 2027 PRO LİSANS"
-            android:textColor="#C8102E"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="Uygulamayı kullanmak için lisans anahtarını girin."
-            android:textColor="#475569"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/licenseCodeInput"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="20dp"
-            android:background="#FFFFFF"
-            android:hint="Örn: KPSS2027-LİSANS-PRO"
-            android:inputType="textCapCharacters"
-            android:paddingHorizontal="16dp"
-            android:textColor="#0F172A"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/activateButton"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="14dp"
-            android:backgroundTint="#0F766E"
-            android:text="Lisansı Etkinleştir"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/licenseStatusText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:textColor="#DC2626"
-            android:textSize="13sp" />
-    </LinearLayout>
-
     <WebView
         android:id="@+id/kpssWebView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone" />
+        android:layout_height="match_parent" />
 
 </FrameLayout>

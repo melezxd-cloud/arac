@@ -1,14 +1,20 @@
-# KPSS 2027 Pro — Android Studio (Kotlin) Kurulum & Lisans Rehberi
+# KPSS 2027 Pro — Android Studio Kurulum Rehberi
 
-## 1. Android Studio'da Projeyi Açma
-1. Android Studio'yu açın ve **New Project > Empty Views Activity** seçin.
-2. **Language:** `Kotlin`, **Package name:** `com.kpss2027.pro` olarak belirleyin.
-3. Bu ZIP içindeki `app/src/main/` klasörünü projenizdeki `app/src/main/` klasörünün üzerine kopyalayın.
+## 1. Projeyi Açma
+Android Studio'da **File → Open** ile bu klasörü açın ve Gradle senkronizasyonunun bitmesini bekleyin.
 
-## 2. Varsayılan Test Lisans Anahtarları (`LicenseManager.kt`)
-- `KPSS2027-LİSANS-PRO`
-- `KPSS2027-ONLISANS-PRO`
-- `KPSS2027-VIP-AKTIF`
+## 2. Stil Dosyası (tailwind.css)
+Uygulama internetsiz çalışır; stiller `app/src/main/assets/tailwind.css` dosyasındadır.
+`index.html` içine yeni Tailwind sınıfları eklerseniz bu dosyayı yeniden derleyin:
 
-## 3. İmzalı APK / App Bundle Oluşturma
-- Menüden **Build > Generate Signed App Bundle / APK** adımlarını izleyerek Release APK üretebilirsiniz.
+    npx tailwindcss@3.4.17 -c tailwind.config.js -i tailwind.input.css -o app/src/main/assets/tailwind.css --minify
+
+(GitHub'a gönderildiğinde bu adım otomatik yapılır.)
+
+## 3. Play Store İçin İmzalı AAB
+**Build → Generate Signed App Bundle / APK → Android App Bundle** → `kpss-upload.jks` dosyasını seçin,
+şifre ve alias (`kpss`) bilgilerini girin → **release** → **Create**.
+Çıktı: `app/release/app-release.aab`
+
+## 4. Güncelleme Yayınlarken
+`app/build.gradle.kts` içindeki `versionCode` değerini her yüklemede 1 artırın.

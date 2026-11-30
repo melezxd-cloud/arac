@@ -4,13 +4,13 @@ plugins {
 }
 android {
     namespace = "com.kpss2027.pro"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.kpss2027.pro"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions {
@@ -20,6 +20,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.activity:activity-ktx:1.10.1")
 }

@@ -6,7 +6,7 @@
   <meta id="metaThemeColor" name="theme-color" content="#C8102E" />
   <link rel="manifest" href="./manifest.json" />
   <title>KPSS 2027 Mobil Sınav Hazırlık — Lisans &amp; Önlisans</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./tailwind.css" />
   <style>
     * {
       box-sizing: border-box;
@@ -502,7 +502,7 @@
           KPSS <span class="text-[#C8102E]">2027</span> Sınav <span class="text-[#0F766E]">Merkezi</span>
         </h1>
         <p class="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed">
-          40 soruluk çıkmış ve özgün testler, kaldığın yerden otomatik devam, süre duraklatma, şifreli notlar, kişisel not defteri ve KPSS puan hesaplayıcı ile hazırlan.
+          Çıkmış ve özgün testler, kaldığın yerden otomatik devam, süre duraklatma, şifreli notlar, kişisel not defteri ve KPSS puan hesaplayıcı ile hazırlan.
         </p>
       </div>
 
@@ -602,10 +602,10 @@
             <span class="text-lg">📜</span>
             <div>
               <div>Çıkmış Sorular</div>
-              <div class="text-[11px] font-semibold text-slate-400">16 Test • 40'ar Soru</div>
+              <div class="text-[11px] font-semibold text-slate-400">2 Karma Test</div>
             </div>
           </div>
-          <span class="text-[11px] font-black bg-red-100 text-[#C8102E] px-2 py-0.5 rounded-full pointer-events-none">16</span>
+          <span class="text-[11px] font-black bg-red-100 text-[#C8102E] px-2 py-0.5 rounded-full pointer-events-none">2</span>
         </button>
 
         <button type="button" data-action="navigate" data-view="original-tests" class="drawer-nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold text-slate-800 hover:bg-emerald-50 cursor-pointer transition text-left">
@@ -613,10 +613,10 @@
             <span class="text-lg">✨</span>
             <div>
               <div>Özgün / Çıkmamış Sorular</div>
-              <div class="text-[11px] font-semibold text-slate-400">8 Test • 40'ar Soru (Matematiksiz)</div>
+              <div class="text-[11px] font-semibold text-slate-400">2 Test (Matematiksiz)</div>
             </div>
           </div>
-          <span class="text-[11px] font-black bg-emerald-100 text-[#0F766E] px-2 py-0.5 rounded-full pointer-events-none">8</span>
+          <span class="text-[11px] font-black bg-emerald-100 text-[#0F766E] px-2 py-0.5 rounded-full pointer-events-none">2</span>
         </button>
 
         <button type="button" data-action="navigate" data-view="mnemonics" class="drawer-nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold text-slate-800 hover:bg-amber-50 cursor-pointer transition text-left">
@@ -652,7 +652,7 @@
           <span class="text-[11px] font-black bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full pointer-events-none">PUAN</span>
         </button>
 
-        <div class="pt-3 pb-1 px-3 text-[11px] font-black uppercase tracking-wider text-slate-400">Ders Bazlı Testler (40 Soru)</div>
+        <div class="pt-3 pb-1 px-3 text-[11px] font-black uppercase tracking-wider text-slate-400">Ders Bazlı Testler</div>
         <div id="drawerSubjectAccordions" class="space-y-1.5"></div>
 
         <div class="pt-3 space-y-1.5">
@@ -902,21 +902,16 @@
         { q: 'a + b = 10 ve a · b = 21 olduğuna göre a² + b² değeri kaçtır?', opts: ['52', '58', '64', '79'], c: 1, exp: '(a + b)² = a² + 2ab + b² ⇒ 100 = a² + b² + 42 ⇒ a² + b² = 58.' }
       ];
 
+      // Her soru havuzda yalnızca bir kez bulunur (kopya / "Tekrar Seti" üretilmez)
       function expandToForty(baseList, prefix, subject) {
-        const result = [];
-        for (let i = 0; i < 40; i++) {
-          const item = baseList[i % baseList.length];
-          const copyNo = Math.floor(i / baseList.length) + 1;
-          result.push({
-            id: prefix + '_' + (i + 1),
-            subject: subject,
-            q: copyNo > 1 ? ('[Tekrar Seti ' + copyNo + '] ' + item.q) : item.q,
-            opts: item.opts.slice(),
-            c: item.c,
-            exp: item.exp
-          });
-        }
-        return result;
+        return baseList.map((item, i) => ({
+          id: prefix + '_' + (i + 1),
+          subject: subject,
+          q: item.q,
+          opts: item.opts.slice(),
+          c: item.c,
+          exp: item.exp
+        }));
       }
 
       const POOLS = {
@@ -962,30 +957,43 @@
         return copy;
       }
 
-      function buildPastTest40(level, testNo) {
+      // Havuzdaki sorular testlere bölünür; bir soru hiçbir testte iki kez yer almaz.
+      const PAST_SUBJECTS = ['Türkçe', 'Matematik', 'Tarih', 'Coğrafya', 'Vatandaşlık'];
+      const ORIG_SUBJECTS = ['Türkçe', 'Tarih', 'Coğrafya', 'Vatandaşlık'];
+      const PAST_TEST_COUNT = 2;
+      const ORIG_TEST_COUNT = 2;
+      const SUBJECT_TEST_COUNT = 1;
+      const SECONDS_PER_QUESTION = 75;
+
+      function sliceForTest(pool, seed, testNo, testCount) {
+        const p = seededShuffle(pool, seed);
+        const size = Math.ceil(p.length / testCount);
+        return p.slice((testNo - 1) * size, testNo * size);
+      }
+
+      function buildMixedTest(kind, subjects, level, testNo, testCount) {
         const out = [];
-        ['Türkçe', 'Matematik', 'Tarih', 'Coğrafya', 'Vatandaşlık'].forEach((s, idx) => {
-          const p = seededShuffle(POOLS.past[s], level + '_past40_' + testNo + '_' + s + '_' + idx);
-          for (let k = 0; k < 8; k++) out.push(p[k % p.length]);
+        subjects.forEach(s => {
+          sliceForTest(POOLS[kind][s] || [], 'fixed_' + kind + '_' + s, testNo, testCount).forEach(q => out.push(q));
         });
         return out;
       }
 
+      function buildPastTest40(level, testNo) {
+        return buildMixedTest('past', PAST_SUBJECTS, level, testNo, PAST_TEST_COUNT);
+      }
+
       function buildOriginalTest40(level, testNo) {
-        const out = [];
-        ['Türkçe', 'Tarih', 'Coğrafya', 'Vatandaşlık'].forEach((s, idx) => {
-          const p = seededShuffle(POOLS.original[s], level + '_orig40_' + testNo + '_' + s + '_' + idx);
-          for (let k = 0; k < 10; k++) out.push(p[k % p.length]);
-        });
-        return out;
+        return buildMixedTest('original', ORIG_SUBJECTS, level, testNo, ORIG_TEST_COUNT);
       }
 
       function buildSubjectTest40(level, subject, mode, testNo) {
         const m = subject === 'Matematik' ? 'past' : mode;
-        const p = seededShuffle(POOLS[m][subject] || [], level + '_subj40_' + subject + '_' + m + '_' + testNo);
-        const out = [];
-        for (let k = 0; k < 40; k++) out.push(p[k % p.length]);
-        return out;
+        return sliceForTest(POOLS[m][subject] || [], 'subj_' + subject + '_' + m, testNo, SUBJECT_TEST_COUNT);
+      }
+
+      function poolCount(kind, subjects) {
+        return subjects.reduce((sum, s) => sum + ((POOLS[kind][s] || []).length), 0);
       }
 
       /* ==================== ŞİFRELİ NOTLAR ==================== */
@@ -1277,12 +1285,12 @@
               <div class="acc-body ${open ? 'open' : ''}">
                 <div class="acc-subbox px-3 pb-2.5 pt-2 flex flex-col gap-1.5 border-t border-slate-200 bg-white">
                   <button type="button" data-action="open-subject" data-subject="${item.name}" data-mode="past" class="w-full text-left text-xs font-bold px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-[#C8102E] cursor-pointer transition flex items-center justify-between">
-                    <span class="pointer-events-none">• ${item.name} Çıkmış (40 Soru)</span>
+                    <span class="pointer-events-none">• ${item.name} Çıkmış</span>
                     <span class="pointer-events-none">→</span>
                   </button>
                   ${item.hasOrig ? `
                     <button type="button" data-action="open-subject" data-subject="${item.name}" data-mode="original" class="w-full text-left text-xs font-bold px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#059669] cursor-pointer transition flex items-center justify-between">
-                      <span class="pointer-events-none">• ${item.name} Özgün (40 Soru)</span>
+                      <span class="pointer-events-none">• ${item.name} Özgün</span>
                       <span class="pointer-events-none">→</span>
                     </button>
                   ` : ''}
@@ -1394,7 +1402,7 @@
                 <span class="text-xs font-black uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">${getLevelTitle()}</span>
                 <span class="text-xs font-extrabold bg-black/20 px-3 py-1 rounded-full">Başarı: %${accuracy}</span>
               </div>
-              <h2 class="text-xl sm:text-2xl font-black leading-tight">Hoş Geldin! 40 Soruluk Testler Hazır</h2>
+              <h2 class="text-xl sm:text-2xl font-black leading-tight">Hoş Geldin! Testler Hazır</h2>
               <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
                 Testten çıktığında kaldığın soru, şıklar ve kalan süren otomatik kaydedilir. İstediğin an kaldığın yerden devam edebilirsin.
               </p>
@@ -1447,7 +1455,7 @@
                   <div>
                     <span class="text-2xl">📜</span>
                     <h3 class="text-base font-black text-slate-900 mt-2">Çıkmış Sorular</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">16 Karma Test • Her Test 40 Soru</p>
+                    <p class="text-xs text-slate-500 mt-0.5">2 Karma Test • Sorular tekrar etmez</p>
                   </div>
                   <span class="w-10 h-10 rounded-xl bg-red-50 text-[#C8102E] flex items-center justify-center font-black">→</span>
                 </div>
@@ -1458,7 +1466,7 @@
                   <div>
                     <span class="text-2xl">✨</span>
                     <h3 class="text-base font-black text-slate-900 mt-2">Özgün Sorular</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">8 Test • 40'ar Soru (Matematiksiz)</p>
+                    <p class="text-xs text-slate-500 mt-0.5">2 Test • Matematiksiz</p>
                   </div>
                   <span class="w-10 h-10 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center font-black">→</span>
                 </div>
@@ -1523,10 +1531,10 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full ${cfg.badgeCls}">${cfg.badgeText}</span>
                 ${saved
-                  ? `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">Soru ${(saved.idx || 0) + 1}/40</span>`
+                  ? `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">Soru ${(saved.idx || 0) + 1}/${cfg.count}</span>`
                   : rec
                     ? `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">${rec.net} Net</span>`
-                    : `<span class="text-[11px] font-bold text-slate-400">40 Soru • ${cfg.minText}</span>`}
+                    : `<span class="text-[11px] font-bold text-slate-400">${cfg.count} Soru • ${cfg.minText}</span>`}
               </div>
               <h3 class="text-base font-black text-slate-900">${cfg.title}</h3>
               <p class="text-xs text-slate-500">${cfg.desc}</p>
@@ -1547,16 +1555,18 @@
 
       function renderPastTests() {
         byId('headerTitle').textContent = 'Çıkmış Sorular';
-        byId('headerSubtitle').textContent = getLevelTitle() + ' • 16 Test (40\'ar Soru)';
+        byId('headerSubtitle').textContent = getLevelTitle() + ' • ' + PAST_TEST_COUNT + ' Test • ' + poolCount('past', PAST_SUBJECTS) + ' Farklı Soru';
         let cards = '';
-        for (let i = 1; i <= 16; i++) {
+        for (let i = 1; i <= PAST_TEST_COUNT; i++) {
+          const n = buildPastTest40(appState.level, i).length;
           cards += renderTestCard({
+            count: n,
             testId: appState.level + '_past40_' + i,
             badgeCls: 'bg-red-50 text-[#C8102E]',
             badgeText: 'ÇIKMIŞ KARMA #' + i,
             title: 'Çıkmış Sorular — Test ' + i,
-            desc: 'Türkçe, Matematik, Tarih, Coğrafya, Vatandaşlık (8\'er soru)',
-            minText: '50 dk',
+            desc: 'Türkçe, Matematik, Tarih, Coğrafya, Vatandaşlık • Sorular tekrar etmez',
+            minText: Math.ceil(n * SECONDS_PER_QUESTION / 60) + ' dk',
             btnColor: 'bg-[#C8102E] hover:bg-[#991B1B]',
             btnAttrs: 'data-action="start-past-test" data-no="' + i + '"'
           });
@@ -1566,16 +1576,18 @@
 
       function renderOriginalTests() {
         byId('headerTitle').textContent = 'Özgün Sorular';
-        byId('headerSubtitle').textContent = getLevelTitle() + ' • 8 Test (Matematiksiz)';
+        byId('headerSubtitle').textContent = getLevelTitle() + ' • ' + ORIG_TEST_COUNT + ' Test • ' + poolCount('original', ORIG_SUBJECTS) + ' Farklı Soru';
         let cards = '';
-        for (let i = 1; i <= 8; i++) {
+        for (let i = 1; i <= ORIG_TEST_COUNT; i++) {
+          const n = buildOriginalTest40(appState.level, i).length;
           cards += renderTestCard({
+            count: n,
             testId: appState.level + '_orig40_' + i,
             badgeCls: 'bg-emerald-50 text-[#059669]',
             badgeText: 'ÖZGÜN SÖZEL #' + i,
             title: 'Özgün / Çıkmamış — Test ' + i,
-            desc: 'Türkçe, Tarih, Coğrafya, Vatandaşlık (Matematiksiz • 10\'ar soru)',
-            minText: '50 dk',
+            desc: 'Türkçe, Tarih, Coğrafya, Vatandaşlık (Matematiksiz) • Sorular tekrar etmez',
+            minText: Math.ceil(n * SECONDS_PER_QUESTION / 60) + ' dk',
             btnColor: 'bg-[#059669] hover:bg-[#047857]',
             btnAttrs: 'data-action="start-orig-test" data-no="' + i + '"'
           });
@@ -1587,16 +1599,19 @@
         const { subject, mode } = appState.subjectCtx;
         const isOrig = mode === 'original' && subject !== 'Matematik';
         byId('headerTitle').textContent = subject + (isOrig ? ' (Özgün)' : ' (Çıkmış)');
-        byId('headerSubtitle').textContent = getLevelTitle() + ' • 5 Test × 40 Soru';
         let cards = '';
-        for (let i = 1; i <= 5; i++) {
+        const subjMode = isOrig ? 'original' : 'past';
+        byId('headerSubtitle').textContent = getLevelTitle() + ' • ' + ((POOLS[subjMode][subject] || []).length) + ' Farklı Soru';
+        for (let i = 1; i <= SUBJECT_TEST_COUNT; i++) {
+          const n = buildSubjectTest40(appState.level, subject, subjMode, i).length;
           cards += renderTestCard({
+            count: n,
             testId: appState.level + '_subj40_' + subject + '_' + (isOrig ? 'original' : 'past') + '_' + i,
             badgeCls: isOrig ? 'bg-emerald-50 text-[#059669]' : 'bg-red-50 text-[#C8102E]',
             badgeText: subject.toUpperCase() + ' #' + i,
             title: subject + ' — ' + (isOrig ? 'Özgün' : 'Çıkmış') + ' Test ' + i,
-            desc: '40 soruluk tam ' + subject + ' deneme paketi',
-            minText: '45 dk',
+            desc: n + ' soruluk ' + subject + ' testi • Sorular tekrar etmez',
+            minText: Math.ceil(n * SECONDS_PER_QUESTION / 60) + ' dk',
             btnColor: isOrig ? 'bg-[#059669] hover:bg-[#047857]' : 'bg-[#C8102E] hover:bg-[#991B1B]',
             btnAttrs: 'data-action="start-subj-test" data-subject="' + subject + '" data-mode="' + (isOrig ? 'original' : 'past') + '" data-no="' + i + '"'
           });
@@ -2284,7 +2299,7 @@
               title: 'Çıkmış Sorular — Test ' + no,
               returnView: 'past-tests',
               questions: buildPastTest40(appState.level, no),
-              seconds: 3000
+              seconds: buildPastTest40(appState.level, no).length * SECONDS_PER_QUESTION
             });
             break;
           }
@@ -2296,7 +2311,7 @@
               title: 'Özgün Sorular — Test ' + no,
               returnView: 'original-tests',
               questions: buildOriginalTest40(appState.level, no),
-              seconds: 3000
+              seconds: buildOriginalTest40(appState.level, no).length * SECONDS_PER_QUESTION
             });
             break;
           }
@@ -2310,7 +2325,7 @@
               title: sub + ' (' + (mode === 'original' ? 'Özgün' : 'Çıkmış') + ') — Test ' + no,
               returnView: 'subject-view',
               questions: buildSubjectTest40(appState.level, sub, mode, no),
-              seconds: 2700
+              seconds: buildSubjectTest40(appState.level, sub, mode, no).length * SECONDS_PER_QUESTION
             });
             break;
           }

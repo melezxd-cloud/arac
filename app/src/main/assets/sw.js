@@ -1,8 +1,9 @@
-const CACHE_NAME = 'kpss-2027-pro-v1';
+const CACHE_NAME = 'kpss-2027-pro-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './tailwind.css'
 ];
 
 self.addEventListener('install', (event) => {
