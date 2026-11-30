@@ -38,3 +38,31 @@ jobs:
           tag_name: apk-${{ github.run_number }}
           name: KPSS 2027 Pro APK ${{ github.run_number }}
           files: KPSS2027Pro.apk
+
+  # Play Store için imzalı AAB — yalnızca KEYSTORE_BASE64 secret'ı tanımlıysa çalışır
+  aab:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Anahtarı çöz
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
+      - name: İmzalı AAB derle
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle bundleRelease --no-daemon
+      - run: cp app/build/outputs/bundle/release/app-release.aab KPSS2027Pro-release.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: KPSS2027Pro-aab, path: KPSS2027Pro-release.aab }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: aab-${{ github.run_number }}
+          name: KPSS 2027 Pro AAB ${{ github.run_number }}
+          files: KPSS2027Pro-release.aab
