@@ -42,26 +42,36 @@ jobs:
   # Play Store için imzalı AAB — yalnızca KEYSTORE_BASE64 secret'ı tanımlıysa çalışır
   aab:
     runs-on: ubuntu-latest
-    if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+    env:
+      HAS_KEY: ${{ secrets.KEYSTORE_BASE64 != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'yes'
       - uses: actions/setup-java@v4
+        if: env.HAS_KEY == 'yes'
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
+        if: env.HAS_KEY == 'yes'
         with: { gradle-version: '8.14.3' }
       - name: Anahtarı çöz
+        if: env.HAS_KEY == 'yes'
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
       - name: İmzalı AAB derle
+        if: env.HAS_KEY == 'yes'
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle bundleRelease --no-daemon
-      - run: cp app/build/outputs/bundle/release/app-release.aab KPSS2027Pro-release.aab
+      - name: AAB'yi hazırla
+        if: env.HAS_KEY == 'yes'
+        run: cp app/build/outputs/bundle/release/app-release.aab KPSS2027Pro-release.aab
       - uses: actions/upload-artifact@v4
+        if: env.HAS_KEY == 'yes'
         with: { name: KPSS2027Pro-aab, path: KPSS2027Pro-release.aab }
       - uses: softprops/action-gh-release@v2
+        if: env.HAS_KEY == 'yes'
         with:
           tag_name: aab-${{ github.run_number }}
           name: KPSS 2027 Pro AAB ${{ github.run_number }}
