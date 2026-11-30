@@ -49,11 +49,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        if (licenseManager.isLicenseActive()) {
-            showLicensedApp()
-        } else {
-            showLicenseGate()
-        }
+        // Lisans sorulmadan doğrudan uygulama açılır
+        showLicensedApp()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -116,7 +113,6 @@ class MainActivity : AppCompatActivity() {
         fun lockLicense() {
             runOnUiThread {
                 licenseManager.clearLicense()
-                showLicenseGate()
             }
         }
     }
