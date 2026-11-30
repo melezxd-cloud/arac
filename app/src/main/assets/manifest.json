@@ -1,0 +1,12 @@
+{
+  "name": "KPSS 2027 Mobil Sınav Hazırlık",
+  "short_name": "KPSS 2027 Pro",
+  "description": "Lisans ve Önlisans KPSS 2027 mobil sınav hazırlık uygulaması",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#C8102E",
+  "lang": "tr"
+}

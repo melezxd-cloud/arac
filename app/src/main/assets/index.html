@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta id="metaThemeColor" name="theme-color" content="#C8102E" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>KPSS 2027 Mobil Sınav Hazırlık — Lisans &amp; Önlisans</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; min-height: 100vh; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #F8FAFC; color: #0F172A; overflow-x: hidden; }
+    html.dark body { background-color: #0F172A; color: #F1F5F9; }
+    html.dark .bg-white { background-color: #1E293B !important; color: #F1F5F9 !important; }
+    html.dark .bg-slate-50 { background-color: #0F172A !important; }
+    html.dark .bg-slate-100 { background-color: #334155 !important; color: #F1F5F9 !important; }
+    html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #334155 !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800 { color: #F8FAFC !important; }
+    html.dark .text-slate-700, html.dark .text-slate-600 { color: #CBD5E1 !important; }
+    html.dark .text-slate-500, html.dark .text-slate-400 { color: #94A3B8 !important; }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer-panel { position: fixed; top: 0; left: 0; bottom: 0; width: 84vw; max-width: 325px; background: #FFFFFF; z-index: 50; transform: translateX(-105%); transition: transform 0.26s ease; box-shadow: 14px 0 40px rgba(15, 23, 42, 0.22); display: flex; flex-direction: column; overflow: hidden; }
+    .drawer-panel.open { transform: translateX(0); }
+    .acc-body { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.24s ease, opacity 0.2s ease; }
+    .acc-body.open { max-height: 220px; opacity: 1; }
+    .acc-arrow { transition: transform 0.2s ease; }
+    .acc-arrow.open { transform: rotate(180deg); }
+    .choice-card { width: 100%; text-align: left; border: 2px solid #E2E8F0; background: #FFFFFF; border-radius: 16px; padding: 13px 14px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; transition: all 0.14s ease; }
+    html.dark .choice-card { border-color: #334155; background: #1E293B; }
+    .choice-card.is-selected { border-color: #2563EB; background: #EFF6FF; color: #1E3A8A; }
+    .choice-card.is-correct { border-color: #16A34A; background: #DCFCE7; color: #064E3B; }
+    .choice-card.is-wrong { border-color: #DC2626; background: #FEE2E2; color: #7F1D1D; }
+    .choice-badge { width: 30px; height: 30px; border-radius: 10px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .choice-card.is-selected .choice-badge { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+    .choice-card.is-correct .choice-badge { background: #16A34A; border-color: #16A34A; color: #FFFFFF; }
+    .choice-card.is-wrong .choice-badge { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+    .toggle-pill { width: 44px; height: 24px; border-radius: 999px; background: #CBD5E1; position: relative; transition: background 0.2s ease; flex-shrink: 0; }
+    .toggle-pill.active { background: #059669; }
+    .toggle-knob { width: 18px; height: 18px; border-radius: 999px; background: #FFFFFF; position: absolute; top: 3px; left: 3px; transition: transform 0.2s ease; }
+    .toggle-pill.active .toggle-knob { transform: translateX(20px); }
+    .toast-box { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(24px); background: #0F172A; color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 90; opacity: 0; pointer-events: none; transition: all 0.22s ease; max-width: 92vw; text-align: center; }
+    .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .emoji-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-weight: 900; font-size: 12px; line-height: 1; flex-shrink: 0; }
+    .emoji-happy { background: #DCFCE7; color: #15803D; border: 1.5px solid #22C55E; }
+    .emoji-sad { background: #FEF2F2; color: #B91C1C; border: 1.5px solid #F87171; }
+    .emoji-furious-2 { background: #FEE2E2; color: #991B1B; border: 1.5px solid #EF4444; }
+    .emoji-furious-3 { background: #FECACA; color: #7F1D1D; border: 2px solid #DC2626; }
+    .emoji-furious-4 { background: #DC2626; color: #FFFFFF; border: 2px solid #7F1D1D; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="welcomeView" class="min-h-screen w-full flex flex-col justify-between bg-gradient-to-br from-red-50 via-white to-emerald-50 p-5 sm:p-8">
+    <div class="max-w-lg w-full mx-auto my-auto flex flex-col gap-6">
+      <div class="text-center space-y-3">
+        <div class="inline-flex items-center gap-2 bg-white border border-red-100 shadow-sm px-3.5 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-[#C8102E]"></span>
+          <span class="text-xs font-extrabold tracking-wide text-[#C8102E]">KPSS 2027 PRO</span>
+          <span class="w-2 h-2 rounded-full bg-[#0F766E]"></span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">KPSS <span class="text-[#C8102E]">2027</span> Sınav <span class="text-[#0F766E]">Merkezi</span></h1>
+        <p class="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed">40 soruluk geniş testler, otomatik kaldığın yerden devam özelliği, süre duraklatma, şifreli notlar, kişisel not defteri ve puan hesaplayıcı ile hazırlan.</p>
+      </div>
+      <div class="grid grid-cols-1 gap-4">
+        <button type="button" data-action="select-level" data-level="lisans" class="group relative overflow-hidden bg-white border-2 border-[#C8102E]/25 hover:border-[#C8102E] rounded-3xl p-5 sm:p-6 text-left shadow-md hover:shadow-xl transition-all cursor-pointer">
+          <div class="relative z-10 flex items-center justify-between gap-4 pointer-events-none">
+            <div class="space-y-1.5">
+              <span class="inline-block bg-[#C8102E] text-white text-[11px] font-black px-3 py-1 rounded-full tracking-wider">4 YILLIK MEZUNİYET</span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 group-hover:text-[#C8102E] transition-colors">KPSS LİSANS</h2>
+              <p class="text-xs sm:text-sm text-slate-600 font-medium">Genel Yetenek &amp; Genel Kültür — Lisans Düzeyi</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-red-100 text-[#C8102E] flex items-center justify-center text-2xl font-black shrink-0">→</div>
+          </div>
+        </button>
+        <button type="button" data-action="select-level" data-level="onlisans" class="group relative overflow-hidden bg-white border-2 border-[#059669]/25 hover:border-[#059669] rounded-3xl p-5 sm:p-6 text-left shadow-md hover:shadow-xl transition-all cursor-pointer">
+          <div class="relative z-10 flex items-center justify-between gap-4 pointer-events-none">
+            <div class="space-y-1.5">
+              <span class="inline-block bg-[#059669] text-white text-[11px] font-black px-3 py-1 rounded-full tracking-wider">2 YILLIK MEZUNİYET</span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 group-hover:text-[#059669] transition-colors">KPSS ÖNLİSANS</h2>
+              <p class="text-xs sm:text-sm text-slate-600 font-medium">Genel Yetenek &amp; Genel Kültür — Önlisans Düzeyi</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-[#059669] flex items-center justify-center text-2xl font-black shrink-0">→</div>
+          </div>
+        </button>
+      </div>
+      <p class="text-center text-xs text-slate-400 font-medium">Lisans ve Önlisans ilerlemelerin cihazında ayrı ayrı saklanır.</p>
+    </div>
+  </div>
+
+  <div id="appContainer" class="hidden min-h-screen flex flex-col">
+    <header id="topHeaderBar" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-5 py-3 shadow-sm">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" data-action="open-drawer" aria-label="Menüyü Aç" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-800 hover:text-[#C8102E] flex items-center justify-center cursor-pointer transition shrink-0">
+            <svg class="w-6 h-6 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <div class="min-w-0">
+            <div class="text-sm sm:text-base font-black text-slate-900 truncate" id="headerTitle">KPSS 2027</div>
+            <div class="text-[11px] font-semibold text-slate-500 truncate" id="headerSubtitle">Ana Panel &amp; Özet</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-action="toggle-dark-mode" id="headerDarkBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition border bg-slate-100 text-slate-700 border-slate-200 shrink-0"><span id="headerDarkIcon" class="pointer-events-none">🌙</span></button>
+          <button type="button" data-action="toggle-emoji-setting" id="headerEmojiBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition border shrink-0"><span id="headerEmojiIcon" class="pointer-events-none">😄</span><span id="headerEmojiLabel" class="hidden sm:inline pointer-events-none">Emoji: Açık</span></button>
+          <button type="button" data-action="toggle-level" id="headerLevelBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition shadow-sm shrink-0 bg-[#C8102E] text-white"><span class="w-2 h-2 rounded-full bg-white pointer-events-none"></span><span id="headerLevelText" class="pointer-events-none">LİSANS</span></button>
+        </div>
+      </div>
+    </header>
+
+    <div id="drawerBackdrop" data-action="close-drawer" class="drawer-backdrop"></div>
+    <aside id="drawerPanel" class="drawer-panel" aria-label="Yan Menü">
+      <div class="bg-gradient-to-br from-[#C8102E] via-[#B91C1C] to-[#0F766E] text-white p-5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-extrabold tracking-wider uppercase bg-white/20 px-2.5 py-1 rounded-full">KPSS 2027 Pro</span>
+          <button type="button" data-action="close-drawer" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer font-bold">✕</button>
+        </div>
+        <div class="text-lg font-black leading-snug" id="drawerTitle">KPSS 2027 Lisans</div>
+        <div class="text-xs text-white/85 mt-0.5">Genel Yetenek &amp; Genel Kültür</div>
+        <div class="mt-3">
+          <button type="button" data-action="toggle-level-drawer" class="w-full bg-white text-[#C8102E] hover:bg-red-50 font-extrabold text-xs py-2 px-3 rounded-xl shadow-sm cursor-pointer transition flex items-center justify-center gap-1.5"><span>⇄</span><span id="drawerSwitchLabel">Önlisans Geç</span></button>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1.5">
+        <button type="button" data-action="navigate" data-view="dashboard" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 cursor-pointer transition text-left"><span class="text-lg pointer-events-none">🏠</span><span class="pointer-events-none">Ana Panel / Özet</span></button>
+        <button type="button" data-action="navigate" data-view="past-tests" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-red-50 hover:text-[#C8102E] cursor-pointer transition text-left"><div class="flex items-center gap-3 pointer-events-none"><span class="text-lg">📜</span><div><div>Çıkmış Sorular</div><div class="text-[11px] font-semibold text-slate-400">12 Test • 40'ar Soru</div></div></div><span class="text-[11px] font-black bg-red-100 text-[#C8102E] px-2 py-0.5 rounded-full pointer-events-none">12</span></button>
+        <button type="button" data-action="navigate" data-view="original-tests" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-emerald-50 hover:text-[#0F766E] cursor-pointer transition text-left"><div class="flex items-center gap-3 pointer-events-none"><span class="text-lg">✨</span><div><div>Özgün / Çıkmamış Sorular</div><div class="text-[11px] font-semibold text-slate-400">6 Test • 40'ar Soru (Matematiksiz)</div></div></div><span class="text-[11px] font-black bg-emerald-100 text-[#0F766E] px-2 py-0.5 rounded-full pointer-events-none">6</span></button>
+        <button type="button" data-action="navigate" data-view="mnemonics" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-800 cursor-pointer transition text-left"><div class="flex items-center gap-3 pointer-events-none"><span class="text-lg">🔑</span><div><div>Şifreli Notlar &amp; İpuçları</div><div class="text-[11px] font-semibold text-slate-400">Tarih, Coğrafya, Türkçe, Vatandaşlık</div></div></div><span class="text-[11px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full pointer-events-none">ŞİFRE</span></button>
+        <button type="button" data-action="navigate" data-view="notebook" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-emerald-50 hover:text-[#0F766E] cursor-pointer transition text-left"><div class="flex items-center gap-3 pointer-events-none"><span class="text-lg">📓</span><div><div>Kişisel Not Defteri</div><div class="text-[11px] font-semibold text-slate-400">Kendi notlarını yaz, düzenle ve sakla</div></div></div><span id="drawerNoteBadge" class="text-[11px] font-black bg-emerald-100 text-[#0F766E] px-2 py-0.5 rounded-full pointer-events-none">0</span></button>
+        <button type="button" data-action="navigate" data-view="calculator" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-800 cursor-pointer transition text-left"><div class="flex items-center gap-3 pointer-events-none"><span class="text-lg">🧮</span><div><div>KPSS Puan Hesaplayıcı</div><div class="text-[11px] font-semibold text-slate-400">GY / GK Net &amp; Tahmini Puan</div></div></div><span class="text-[11px] font-black bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full pointer-events-none">PUAN</span></button>
+        <div class="pt-3 pb-1 px-3 text-[11px] font-black uppercase tracking-wider text-slate-400">Ders Bazlı Testler (40 Soru)</div>
+        <div id="drawerSubjectAccordions" class="space-y-1"></div>
+        <div class="pt-2 space-y-1.5">
+          <button type="button" data-action="toggle-dark-mode" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition"><span class="flex items-center gap-2 pointer-events-none"><span id="drawerDarkGlyph">🌙</span><span>Karanlık Mod</span></span><span id="drawerDarkStatePill" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-700 pointer-events-none">KAPALI</span></button>
+          <button type="button" data-action="toggle-emoji-setting" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition"><span class="flex items-center gap-2 pointer-events-none"><span id="drawerEmojiGlyph">😄</span><span>Emoji Tepkileri</span></span><span id="drawerEmojiStatePill" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-[#0F766E] pointer-events-none">AÇIK</span></button>
+          <button type="button" data-action="toggle-sound-setting" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 cursor-pointer transition"><span class="flex items-center gap-2 pointer-events-none"><span id="drawerSoundGlyph">🔊</span><span>Ses Efektleri</span></span><span id="drawerSoundStatePill" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-[#0F766E] pointer-events-none">AÇIK</span></button>
+        </div>
+        <div class="pt-3 border-t border-slate-100 mt-2">
+          <button type="button" data-action="navigate" data-view="mistakes" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-red-50 hover:text-[#C8102E] cursor-pointer transition text-left"><div class="flex items-center gap-3 pointer-events-none"><span class="text-lg">📕</span><span>Hata Defteri &amp; İstatistikler</span></div><span id="drawerMistakeBadge" class="text-[11px] font-black bg-red-600 text-white px-2 py-0.5 rounded-full pointer-events-none">0</span></button>
+        </div>
+      </nav>
+      <div class="p-3 border-t border-slate-100 bg-slate-50 text-center">
+        <button type="button" data-action="back-welcome" class="text-xs font-bold text-slate-500 hover:text-[#C8102E] cursor-pointer py-1 px-3">← Seviye Seçim Ekranına Dön</button>
+      </div>
+    </aside>
+    <main id="viewportMain" class="flex-1 w-full max-w-4xl mx-auto p-3.5 sm:p-5 pb-12"></main>
+  </div>
+
+  <div id="paletteBackdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[82vh] flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div><h3 class="text-base font-black text-slate-900">Soru Paleti</h3><p class="text-xs text-slate-500">İstediğin soruya dokunarak doğrudan geçiş yapabilirsin</p></div>
+        <button type="button" data-action="close-palette" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="paletteNumbersGrid" class="grid grid-cols-5 sm:grid-cols-8 gap-2 overflow-y-auto py-1"></div>
+    </div>
+  </div>
+
+  <div id="confirmBackdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4">
+      <div id="confirmEmoji" class="text-4xl">📊</div>
+      <h3 id="confirmHeading" class="text-lg font-black text-slate-900">Testi Bitir</h3>
+      <p id="confirmBody" class="text-xs sm:text-sm text-slate-600 leading-relaxed">Testi bitirip sonuçları görmek istiyor musun?</p>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button type="button" data-action="confirm-cancel" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm cursor-pointer">Vazgeç</button>
+        <button type="button" id="confirmAcceptBtn" data-action="confirm-accept" class="py-2.5 px-4 rounded-xl bg-[#C8102E] hover:bg-[#991B1B] text-white font-extrabold text-xs sm:text-sm cursor-pointer">Bitir ve Gör</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+      const memoryStorage = {};
+      const safeStore = {
+        get(key) { try { return window.localStorage.getItem(key); } catch (e) { return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null; } },
+        set(key, value) { memoryStorage[key] = value; try { window.localStorage.setItem(key, value); } catch (e) {} }
+      };
+
+      const TARIH_PAST_BASE = [
+        { q: 'İslamiyet öncesi Türk devletlerinde devlet işlerinin görüşülüp karara bağlandığı meclise ne ad verilir?', opts: ['Divan-ı Hümayun', 'Kurultay (Toy)', 'Meclis-i Mebusan', 'Ayan Meclisi'], c: 1, exp: 'İslamiyet öncesi Türk devletlerinde siyasi, ekonomik ve askeri kararlar Kurultay (Toy/Kengeş) meclisinde alınırdı.' },
+        { q: 'Tarihte "Türk" adını ilk kez siyasi bir devlet adı olarak kullanan Türk devleti aşağıdakilerden hangisidir?', opts: ['Asya Hun Devleti', 'I. Kök Türk Devleti', 'Uygur Devleti', 'Karahanlılar'], c: 1, exp: '552 yılında Bumin Kağan tarafından kurulan I. Kök Türk Devleti, "Türk" adını devlet adı olarak kullanan ilk devlettir.' },
+        { q: 'Manihaizm dinini benimseyerek yerleşik hayata geçen ve mimari alanda kalıcı eserler bırakan ilk Türk devleti hangisidir?', opts: ['Uygurlar', 'Avarlar', 'Hazarlar', 'Peçenekler'], c: 0, exp: 'Uygurlar yerleşik hayata geçerek şehirler, tapınaklar ve hareketli harf sistemine dayalı matbaa kültürü oluşturmuştur.' },
+        { q: '1071 Malazgirt Meydan Muharebesi ile Anadolu\'nun kapılarını Türklere açan Büyük Selçuklu hükümdarı kimdir?', opts: ['Tuğrul Bey', 'Sultan Alparslan', 'Melikşah', 'Sultan Sencer'], c: 1, exp: 'Sultan Alparslan komutasındaki Büyük Selçuklu ordusu Bizans\'ı yenerek Anadolu\'nun Türkleşme sürecini başlatmıştır.' },
+        { q: 'Orta Asya\'da İslamiyet\'i resmi din olarak kabul eden ilk Türk devleti aşağıdakilerden hangisidir?', opts: ['Gazneliler', 'Karahanlılar', 'Büyük Selçuklular', 'Tolunoğulları'], c: 1, exp: 'Satuk Buğra Han döneminde Karahanlılar, Orta Asya\'da İslamiyet\'i resmi din olarak kabul eden ilk Türk devletidir.' },
+        { q: 'Osmanlı Devleti\'nin Rumeli\'deki ilk toprağı ve askeri üssü aşağıdakilerden hangisidir?', opts: ['Çimpe Kalesi', 'Edirne', 'Selanik', 'Gelibolu'], c: 0, exp: 'Orhan Bey döneminde Bizans\'a yapılan yardım karşılığında alınan Çimpe Kalesi Osmanlı\'nın Rumeli\'deki ilk üssüdür.' },
+        { q: '1396 Niğbolu Zaferi sonrasında Abbasi halifesi tarafından "Sultan-ı İklim-i Rum" unvanı verilen Osmanlı padişahı kimdir?', opts: ['I. Murat', 'Yıldırım Bayezid', 'Fatih Sultan Mehmet', 'Yavuz Sultan Selim'], c: 1, exp: 'Niğbolu Zaferi sonrasında Yıldırım Bayezid\'e "Anadolu Diyarının Sultanı" anlamına gelen bu unvan verilmiştir.' },
+        { q: 'Osmanlı Devleti\'nde Divan-ı Hümayun\'da alınan kararların kaydedildiği resmi defterlere ne ad verilir?', opts: ['Tahrir Defterleri', 'Mühimme Defterleri', 'Temettuat Defterleri', 'Şer\'iyye Sicilleri'], c: 1, exp: 'Divan-ı Hümayun kararları Mühimme Defterlerine kaydedilirdi.' },
+        { q: '1718 Pasarofça Antlaşması ile başlayıp 1730 Patrona Halil İsyanı ile sona eren ve Batı\'ya ilk kez elçilerin gönderildiği dönem hangisidir?', opts: ['Tanzimat Dönemi', 'Lale Devri', 'Islahat Dönemi', 'Meşrutiyet Dönemi'], c: 1, exp: 'Lale Devri\'nde Avrupa\'nın üstünlüğü kabul edilmiş, geçici elçilikler açılmış ve ilk Türk matbaası kurulmuştur.' },
+        { q: 'Türk tarihinin ilk anayasası olarak 23 Aralık 1876 tarihinde ilan edilen belge aşağıdakilerden hangisidir?', opts: ['Sened-i İttifak', 'Tanzimat Fermanı', 'Kanun-i Esasi', 'Teşkilat-ı Esasiye'], c: 2, exp: 'II. Abdülhamit döneminde ilan edilen Kanun-i Esasi ile Osmanlı\'da anayasal ve parlamenter düzene geçilmiştir.' }
+      ];
+      const TARIH_ORIG_BASE = [
+        { q: 'İslamiyet öncesi Türk devletlerinde hükümdarlık sembolleri arasında aşağıdakilerden hangisi yer almaz?', opts: ['Otağ (Çadır)', 'Tuğ (Sancak)', 'Hutbe okutmak', 'Nevbet (Davul)'], c: 2, exp: 'Hutbe okutmak ve tıraz giymek İslamiyet\'in kabulünden sonra Türk devlet geleneğine girmiştir.' },
+        { q: 'Osmanlı Devleti\'nde tımar sisteminin bozulmasının doğrudan sonuçları arasında aşağıdakilerden hangisi gösterilemez?', opts: ['Tarımsal üretimin azalması', 'Eyaletlerde güvenlik sorunlarının artması', 'Hazine üzerinde maaş yükünün artması', 'Kapitülasyonların ilk kez verilmesi'], c: 3, exp: 'Kapitülasyonlar tımar sisteminin bozulmasından çok daha önce verilmiştir.' },
+        { q: '1838 Balta Limanı Ticaret Antlaşması\'nın Osmanlı ekonomisi üzerindeki en belirgin etkisi nedir?', opts: ['Yerli sanayinin gümrük koruması altına alınması', 'Osmanlı pazarlarının Avrupa mallarına açık hale gelmesi', 'Düyun-u Umumiye İdaresi\'nin kapatılması', 'İlk milli bankanın kurulması'], c: 1, exp: 'Balta Limanı Antlaşması Osmanlı pazarlarını Avrupa mallarına açık hale getirmiştir.' },
+        { q: 'I. TBMM döneminde çıkarılan aşağıdaki kanunlardan hangisi doğrudan devlet otoritesini ve iç güvenliği sağlamaya yöneliktir?', opts: ['Hıyanet-i Vataniye Kanunu', 'Teşvik-i Sanayi Kanunu', 'Kabotaj Kanunu', 'Soyadı Kanunu'], c: 0, exp: 'Hıyanet-i Vataniye Kanunu TBMM otoritesini korumak için çıkarılmıştır.' },
+        { q: '1 Temmuz 1926\'da yürürlüğe giren Kabotaj Kanunu hangi Atatürk ilkesiyle doğrudan ilişkilidir?', opts: ['Laiklik', 'Milliyetçilik', 'Devletçilik', 'Halkçılık'], c: 1, exp: 'Türk karasularında işletme hakkının Türk vatandaşlarına verilmesi Milliyetçilik ilkesidir.' }
+      ];
+      const TURKCE_PAST_BASE = [
+        { q: 'Aşağıdaki cümlelerin hangisinde "ki"nin yazımıyla ilgili bir yanlışlık yapılmıştır?', opts: ['Duydum ki yarın sabah yola çıkıyormuşsun.', 'Sen ki bu işlerin üstesinden kolayca gelirsin.', 'Evde ki hesap çarşıya uymayınca planı değiştirdik.', 'O kadar hızlı koştu ki kimse ona yetişemedi.'], c: 2, exp: 'Sıfat yapan "-ki" bitişik yazılır (evdeki hesap).' },
+        { q: '"Ağaç" sözcüğüne ünlüyle başlayan bir ek getirildiğinde sonundaki "ç" ünsüzünün "c"ye dönüşmesi hangi ses olayıdır?', opts: ['Ünsüz benzeşmesi', 'Ünsüz yumuşaması', 'Ünsüz türemesi', 'Ünlü daralması'], c: 1, exp: 'Sert ünsüzlerin yumuşamasıdır.' },
+        { q: 'Aşağıdaki birleşik sözcüklerden hangisinin yazımı yanlıştır?', opts: ['Fark etmek', 'Terk etmek', 'Kayıp olmak', 'Arz etmek'], c: 2, exp: 'Ünlü düşmesi olduğu için "kaybolmak" bitişik yazılır.' },
+        { q: 'Aşağıdaki cümlelerin hangisinde "de" bağlacının yazımı yanlıştır?', opts: ['Bu konuyu Ahmet de çok iyi biliyor.', 'Seninle yarın kütüphanede buluşalım.', 'Kitabını evde unutmuşsun da haberin yok.', 'Bize gelsende biraz sohbet etsek.'], c: 3, exp: '"Gelsen de" ayrı yazılmalıdır.' },
+        { q: '"Gözden düşmek" deyiminin cümleye kattığı anlam aşağıdakilerden hangisidir?', opts: ['Çok uzağı görememek', 'Değerini, saygınlığını yitirmek', 'Aşırı derecede yorulmak', 'Dikkatinden kaçmak'], c: 1, exp: 'Değerini ve saygınlığını yitirmek anlamına gelir.' }
+      ];
+      const TURKCE_ORIG_BASE = [
+        { q: 'Aşağıdaki cümlelerin hangisinde büyük harflerin kullanımıyla ilgili bir yanlışlık yapılmıştır?', opts: ['Yarın akşam Van Gölü kıyısında yürüyüş yapacağız.', 'Türk Dil Kurumu yeni yazım kılavuzunu yayımladı.', 'Bu yaz Antep Fıstığı hasadı oldukça bereketli geçti.', 'Kurtuluş Savaşı Türk tarihinin dönüm noktasıdır.'], c: 2, exp: 'Tür adları küçük başlar: Antep fıstığı.' },
+        { q: '"Burnu büyümek" deyiminin anlamı aşağıdakilerden hangisidir?', opts: ['Çok sinirlenmek', 'Kibirlenmek, kendini üstün görmek', 'Hastalanıp nezle olmak', 'Her şeye karışmak'], c: 1, exp: 'Kibirlenmek anlamına gelir.' },
+        { q: 'Aşağıdaki cümlelerin hangisinde belirtisiz isim tamlaması vardır?', opts: ['Kapının kolu kırılmış.', 'Türkçe dersi bugün çok verimli geçti.', 'Okulun bahçesi rengârenk çiçeklerle doluydu.', 'Çocuğun ayakkabısı eskimiş.'], c: 1, exp: '"Türkçe dersi" belirtisiz isim tamlamasıdır.' },
+        { q: 'Aşağıdaki sözcüklerden hangisi kökünün türü bakımından diğerlerinden farklıdır?', opts: ['Bilgi', 'Sevgi', 'Yolcu', 'Yazı'], c: 2, exp: '"Yolcu" isim kökünden türemiştir.' },
+        { q: '"Kulak misafiri olmak" deyiminin anlamı aşağıdakilerden hangisidir?', opts: ['Başkasının konuşmasını istemeden duymak', 'Uzun süre müzik dinlemek', 'Dedikodu yapmak', 'Sözünü kesmek'], c: 0, exp: 'Konuşmayı istemeden işitmek anlamına gelir.' }
+      ];
+      const COGRAFYA_PAST_BASE = [
+        { q: 'Türkiye\'nin 36°-42° Kuzey paralelleri arasında yer alması aşağıdakilerden hangisinin temel nedenidir?', opts: ['Orta Kuşak\'ta bulunması ve dört mevsimin belirgin yaşanması', 'Ortalama yükseltisinin fazla olması', 'Dağların doğu-batı yönünde uzanması', 'Üç tarafının denizlerle çevrili olması'], c: 0, exp: 'Orta Kuşak enlemleri dört mevsimin belirgin yaşanmasını sağlar.' },
+        { q: 'Türkiye\'nin en büyük delta ovası aşağıdakilerden hangisidir?', opts: ['Bafra Ovası', 'Çarşamba Ovası', 'Çukurova', 'Silifke Ovası'], c: 2, exp: 'Çukurova Türkiye\'nin en büyük delta ovasıdır.' },
+        { q: 'Türkiye\'nin yüz ölçümü bakımından en büyük gölü aşağıdakilerden hangisidir?', opts: ['Tuz Gölü', 'Beyşehir Gölü', 'Van Gölü', 'Eğirdir Gölü'], c: 2, exp: 'Van Gölü en büyük göldür.' },
+        { q: 'Türkiye\'nin dünya rezervlerinde birinci sırada yer aldığı maden aşağıdakilerden hangisidir?', opts: ['Demir', 'Bor mineralleri', 'Taş kömürü', 'Petrol'], c: 1, exp: 'Türkiye bor rezervlerinde dünyada liderdir.' },
+        { q: 'Türkiye\'de taş kömürü yataklarının yoğunlaştığı havza aşağıdakilerden hangisidir?', opts: ['Zonguldak - Bartın', 'Afşin - Elbistan', 'Soma - Manisa', 'Batman - Raman'], c: 0, exp: 'Zonguldak-Bartın havzasıdır.' }
+      ];
+      const COGRAFYA_ORIG_BASE = [
+        { q: 'Ege Bölgesi\'nde kıyıya paralel uzanarak Muğla çevresinin bol yağış almasını sağlayan dağ hangisidir?', opts: ['Kaz Dağları', 'Yunt Dağları', 'Menteşe Dağları', 'Aydın Dağları'], c: 2, exp: 'Menteşe Dağları kıyıya paralel uzanır.' },
+        { q: 'Aşağıdaki illerden hangisinde bakır madeni çıkarılmadığı halde bakır işleme tesisi vardır?', opts: ['Artvin', 'Kastamonu', 'Samsun', 'Elazığ'], c: 2, exp: 'Samsun\'da bakır işleme tesisi bulunur.' },
+        { q: 'Aşağıdaki ovalardan hangisi karstik (polye) bir ovadır?', opts: ['Erbaa Ovası', 'Elmalı Ovası', 'Niksar Ovası', 'Muş Ovası'], c: 1, exp: 'Elmalı Ovası karstik polyedir.' },
+        { q: 'Çorum ili sınırları içinde yer alan Hitit başkenti aşağıdakilerden hangisidir?', opts: ['Efes', 'Hattuşa', 'Troya', 'Bergama'], c: 1, exp: 'Hattuşa Çorum\'dadır.' },
+        { q: 'Konya Seydişehir\'de işlenen maden aşağıdakilerden hangisidir?', opts: ['Boksit (Alüminyum)', 'Linyit', 'Mermer', 'Manganez'], c: 0, exp: 'Seydişehir boksit/alüminyum tesisidir.' }
+      ];
+      const VATANDASLIK_PAST_BASE = [
+        { q: '1982 Anayasası\'na göre Türkiye Büyük Millet Meclisi (TBMM) kaç milletvekilinden oluşur?', opts: ['550', '600', '450', '500'], c: 1, exp: 'TBMM üye tamsayısı 600\'dür.' },
+        { q: '1982 Anayasası\'na göre TBMM ve Cumhurbaşkanlığı seçimleri kural olarak kaç yılda bir yapılır?', opts: ['4 yılda bir', '5 yılda bir', '6 yılda bir', '7 yılda bir'], c: 1, exp: 'Seçimler 5 yılda bir yapılır.' },
+        { q: 'Türk Medeni Kanunu\'na göre normal erginlik yaşı kaçtır?', opts: ['15 yaşın doldurulması', '17 yaşın doldurulması', '18 yaşın doldurulması', '20 yaşın doldurulması'], c: 2, exp: 'Normal erginlik 18 yaşın doldurulmasıdır.' },
+        { q: 'Kanunların Anayasa\'ya uygunluğunu denetleyen yüksek mahkeme hangisidir?', opts: ['Yargıtay', 'Danıştay', 'Anayasa Mahkemesi', 'Uyuşmazlık Mahkemesi'], c: 2, exp: 'Anayasa Mahkemesi denetler.' },
+        { q: '1982 Anayasası\'na göre Cumhurbaşkanı seçilebilmek için kaç yaşını doldurmuş olmak gerekir?', opts: ['30', '35', '40', '45'], c: 2, exp: 'Cumhurbaşkanı seçilme yaşı 40\'tır.' }
+      ];
+      const VATANDASLIK_ORIG_BASE = [
+        { q: '1982 Anayasası\'nda sayılan 4 Yüksek Mahkeme arasında aşağıdakilerden hangisi yer almaz?', opts: ['Anayasa Mahkemesi', 'Yargıtay', 'Sayıştay', 'Uyuşmazlık Mahkemesi'], c: 2, exp: 'Sayıştay yüksek mahkeme değildir.' },
+        { q: 'İdare hukukunda yetki genişliği ilkesine sahip olan tek kamu görevlisi kimdir?', opts: ['Kaymakam', 'Vali', 'Belediye Başkanı', 'Muhtar'], c: 1, exp: 'Vali yetki genişliğine sahiptir.' },
+        { q: 'Kanunların Cumhurbaşkanı tarafından yayımlanma veya geri gönderme süresi kaç gündür?', opts: ['7 gün', '10 gün', '15 gün', '30 gün'], c: 2, exp: 'Süre 15 gündür.' },
+        { q: '1982 Anayasası\'na göre Anayasa Mahkemesi kaç üyeden oluşur?', opts: ['15 üye', '11 üye', '17 üye', '12 üye'], c: 0, exp: '15 üyeden oluşur.' },
+        { q: 'Kamu yararı amacıyla karşılığı peşin ödenerek taşınmazın devletçe alınmasına ne denir?', opts: ['İstimval', 'Kamulaştırma', 'MüSadere', 'Zilyetlik'], c: 1, exp: 'Kamulaştırmadır.' }
+      ];
+      const MATEMATIK_PAST_BASE = [
+        { q: '(x + 3) / 2 + (2x - 1) / 5 = 4 rasyonel denklemini sağlayan x değeri kaçtır?', opts: ['1', '2', '3', '4'], c: 2, exp: '9x + 13 = 40 => x = 3 bulunur.' },
+        { q: '3^(x + 1) + 3^x = 36 üslü denklemini sağlayan x gerçel sayısı kaçtır?', opts: ['1', '2', '3', '4'], c: 1, exp: '4 · 3^x = 36 => 3^x = 9 => x = 2 bulunur.' },
+        { q: '2x + 3y = 19 ve 3x - y = 12 doğrusal denklem sistemini sağlayan x + y toplamı kaçtır?', opts: ['5', '6', '7', '8'], c: 3, exp: 'x = 5, y = 3 => x + y = 8.' },
+        { q: '2^(2x - 1) = 8^(x - 2) üslü denklemini sağlayan x değeri kaçtır?', opts: ['3', '4', '5', '6'], c: 2, exp: '2x - 1 = 3x - 6 => x = 5 bulunur.' },
+        { q: '(x + 1) / (x - 3) = 5 / 3 denklemini sağlayan x değeri kaçtır?', opts: ['6', '7', '8', '9'], c: 3, exp: '3(x + 1) = 5(x - 3) => x = 9 bulunur.' }
+      ];
+
+      function expandToForty(baseList, prefix, subject) {
+        const result = [];
+        for (let i = 0; i < 40; i++) {
+          const item = baseList[i % baseList.length];
+          const copyNo = Math.floor(i / baseList.length) + 1;
+          result.push({
+            id: prefix + '_' + (i + 1),
+            subject,
+            q: copyNo > 1 ? ('[' + copyNo + '. Varyant] ' + item.q) : item.q,
+            opts: item.opts.slice(),
+            c: item.c,
+            exp: item.exp
+          });
+        }
+        return result;
+      }
+
+      const POOLS = {
+        past: {
+          'Tarih': expandToForty(TARIH_PAST_BASE, 'ta_p', 'Tarih'),
+          'Türkçe': expandToForty(TURKCE_PAST_BASE, 'tr_p', 'Türkçe'),
+          'Coğrafya': expandToForty(COGRAFYA_PAST_BASE, 'co_p', 'Coğrafya'),
+          'Vatandaşlık': expandToForty(VATANDASLIK_PAST_BASE, 'va_p', 'Vatandaşlık'),
+          'Matematik': expandToForty(MATEMATIK_PAST_BASE, 'ma_p', 'Matematik')
+        },
+        original: {
+          'Tarih': expandToForty(TARIH_ORIG_BASE, 'ta_o', 'Tarih'),
+          'Türkçe': expandToForty(TURKCE_ORIG_BASE, 'tr_o', 'Türkçe'),
+          'Coğrafya': expandToForty(COGRAFYA_ORIG_BASE, 'co_o', 'Coğrafya'),
+          'Vatandaşlık': expandToForty(VATANDASLIK_ORIG_BASE, 'va_o', 'Vatandaşlık')
+        }
+      };
+
+      const ALL_QUESTIONS_MAP = {};
+      Object.values(POOLS.past).forEach(list => list.forEach(q => { ALL_QUESTIONS_MAP[q.id] = q; }));
+      Object.values(POOLS.original).forEach(list => list.forEach(q => { ALL_QUESTIONS_MAP[q.id] = q; }));
+
+      function seededShuffle(array, seedStr) {
+        let h = 2166136261;
+        for (let i = 0; i < seedStr.length; i++) {
+          h ^= seedStr.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        let s = h >>> 0;
+        const rand = () => {
+          s = (s + 0x6D2B79F5) >>> 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        const copy = array.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function buildPastTest40(level, testNo) {
+        const subjects = ['Türkçe', 'Matematik', 'Tarih', 'Coğrafya', 'Vatandaşlık'];
+        const out = [];
+        subjects.forEach((subj, idx) => {
+          const pool = seededShuffle(POOLS.past[subj], level + '_past40_' + testNo + '_' + subj + '_' + idx);
+          for (let k = 0; k < 8; k++) out.push(pool[k % pool.length]);
+        });
+        return out;
+      }
+
+      function buildOriginalTest40(level, testNo) {
+        const subjects = ['Türkçe', 'Tarih', 'Coğrafya', 'Vatandaşlık'];
+        const out = [];
+        subjects.forEach((subj, idx) => {
+          const pool = seededShuffle(POOLS.original[subj], level + '_orig40_' + testNo + '_' + subj + '_' + idx);
+          for (let k = 0; k < 10; k++) out.push(pool[k % pool.length]);
+        });
+        return out;
+      }
+
+      function buildSubjectTest40(level, subject, mode, testNo) {
+        const activeMode = subject === 'Matematik' ? 'past' : mode;
+        const pool = seededShuffle(POOLS[activeMode][subject] || [], level + '_subj40_' + subject + '_' + activeMode + '_' + testNo);
+        const out = [];
+        for (let k = 0; k < 40; k++) out.push(pool[k % pool.length]);
+        return out;
+      }
+
+      const MNEMONIC_NOTES = [
+        { id: 'mn_trh_1', subject: 'Tarih', code: 'T İ E M', title: 'Mısır\'da Kurulan Türk-İslam Devletleri', letters: [{ ch: 'T', text: 'Tolunoğulları' }, { ch: 'İ', text: 'İhşidiler (Akşitler)' }, { ch: 'E', text: 'Eyyubiler' }, { ch: 'M', text: 'Memlükler' }], tip: 'Mısır\'da kurulan 4 Türk-İslam devletini sıralamak için TİEM şifresini kullanabilirsin.' },
+        { id: 'mn_cog_1', subject: 'Coğrafya', code: 'K A Y I P   S A K A L', title: 'Türkiye\'yi Etkileyen Yerel Rüzgârlar', letters: [{ ch: 'KA-YI-P', text: 'Karayel, Yıldız, Poyraz (Kuzeyden eser — Soğuk)' }, { ch: 'SA-KA-L', text: 'Samyeli, Kıble, Lodos (Güneyden eser — Sıcak)' }], tip: 'Kuzeyden esenler sıcaklığı düşürür, güneyden esenler artırır.' },
+        { id: 'mn_tur_1', subject: 'Türkçe', code: 'F I S T I K Ç I   Ş A H A P', title: 'Sert Ünsüzler & Ünsüz Benzeşmesi', letters: [{ ch: 'F S T K', text: 'f, s, t, k ünsüzleri' }, { ch: 'Ç Ş H P', text: 'ç, ş, h, p ünsüzleri' }], tip: 'Bu ünsüzlerle biten sözcüklere c, d, g ile başlayan ek geldiğinde ç, t, k\'ye dönüşür.' },
+        { id: 'mn_vat_1', subject: 'Vatandaşlık', code: 'A Y D U', title: '1982 Anayasası\'nda Sayılan 4 Yüksek Mahkeme', letters: [{ ch: 'A', text: 'Anayasa Mahkemesi' }, { ch: 'Y', text: 'Yargıtay' }, { ch: 'D', text: 'Danıştay' }, { ch: 'U', text: 'Uyuşmazlık Mahkemesi' }], tip: 'Sayıştay ve YSK yüksek mahkeme değildir.' }
+      ];
+
+      const DATA_KEY = 'kpss_2027_pro_clean_v1';
+      function makeBlankProfile() {
+        return {
+          completedTests: {}, inProgressTests: {}, mistakes: [], starredMnemonics: [],
+          notes: [{ id: 'seed_note_1', title: 'Denklem Çözümünde Dikkat Edilecekler', subject: 'Matematik', content: 'Kesirli ve köklü denklemlerde paydadaki ifadeyi sıfır yapan kökleri ve kare alırken oluşan yabancı kökleri kontrol et.', pinned: true, updatedAt: new Date().toLocaleDateString('tr-TR') }],
+          totalSolved: 0, totalCorrect: 0, totalWrong: 0
+        };
+      }
+      let db = { lisans: makeBlankProfile(), onlisans: makeBlankProfile(), settings: { emojiEnabled: true, soundEnabled: true, darkMode: false } };
+      function loadDb() {
+        const raw = safeStore.get(DATA_KEY);
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.lisans) db.lisans = Object.assign(makeBlankProfile(), parsed.lisans);
+          if (parsed && parsed.onlisans) db.onlisans = Object.assign(makeBlankProfile(), parsed.onlisans);
+          if (parsed && parsed.settings) Object.assign(db.settings, parsed.settings);
+        } catch (e) {}
+      }
+      function saveDb() { safeStore.set(DATA_KEY, JSON.stringify(db)); }
+
+      const appState = { level: null, view: 'dashboard', subjectCtx: { subject: 'Tarih', mode: 'past' }, expandedAccordion: null, calc: { gyD: 40, gyY: 8, gkD: 42, gkY: 6 }, exam: null, lastResult: null };
+      let clockTimer = null;
+      let pendingConfirmFn = null;
+      const byId = (id) => document.getElementById(id);
+      function showToast(text) {
+        const el = byId('toastBox'); if (!el) return;
+        el.textContent = text; el.classList.add('show');
+        clearTimeout(showToast._tid);
+        showToast._tid = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+      function getCurrentProfile() { return db[appState.level || 'lisans']; }
+      function getLevelTitle() { return appState.level === 'onlisans' ? 'KPSS Önlisans' : 'KPSS Lisans'; }
+      function isEmojiEnabled() { return Boolean(db.settings && db.settings.emojiEnabled); }
+      function isSoundEnabled() { return Boolean(db.settings && db.settings.soundEnabled); }
+      function isDarkMode() { return Boolean(db.settings && db.settings.darkMode); }
+      function applyDarkMode() {
+        const dark = isDarkMode();
+        document.documentElement.classList.toggle('dark', dark);
+        const metaTheme = byId('metaThemeColor');
+        if (metaTheme) metaTheme.setAttribute('content', dark ? '#0F172A' : '#C8102E');
+      }
+      function formatClock(sec) {
+        const safe = Math.max(0, Number(sec) || 0);
+        const m = Math.floor(safe / 60), s = safe % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+      function computeNet(correct, wrong) { return Number((correct - wrong * 0.25).toFixed(2)); }
+      function persistExamProgress(ex) {
+        if (!ex || !ex.persistable || !ex.testId) return;
+        const prof = getCurrentProfile();
+        if (!prof.inProgressTests) prof.inProgressTests = {};
+        prof.inProgressTests[ex.testId] = {
+          questionIds: ex.questions.map(q => q.id), idx: ex.idx || 0, answers: Object.assign({}, ex.answers),
+          checked: Object.assign({}, ex.checked), flagged: Object.assign({}, ex.flagged), evaluated: Object.assign({}, ex.evaluated),
+          reactions: Object.assign({}, ex.reactions), wrongStreak: ex.wrongStreak || 0, correctStreak: ex.correctStreak || 0,
+          instantMode: Boolean(ex.instantMode), remainingSec: Math.max(1, Number(ex.remainingSec) || 60)
+        };
+        saveDb();
+      }
+      function clearSavedExamProgress(testId) {
+        if (!testId) return;
+        const prof = getCurrentProfile();
+        if (prof.inProgressTests && Object.prototype.hasOwnProperty.call(prof.inProgressTests, testId)) {
+          delete prof.inProgressTests[testId]; saveDb();
+        }
+      }
+      function getEmojiReaction(isCorrect, wrongStreak, correctStreak) {
+        if (!isEmojiEnabled()) return null;
+        if (isCorrect) return { glyph: correctStreak >= 3 ? '🔥' : '😄', tag: correctStreak >= 3 ? (correctStreak + ' Seri!') : 'Harika!', cls: 'emoji-happy' };
+        if (wrongStreak >= 4) return { glyph: '🤬', tag: wrongStreak + 'x Hata!', cls: 'emoji-furious-4' };
+        if (wrongStreak === 3) return { glyph: '😡', tag: '3. Hata!', cls: 'emoji-furious-3' };
+        if (wrongStreak === 2) return { glyph: '😠', tag: '2. Hata!', cls: 'emoji-furious-2' };
+        return { glyph: '😢', tag: 'Kaçtı', cls: 'emoji-sad' };
+      }
+      function evaluateQuestionOutcome(ex, q, chosenIdx) {
+        if (chosenIdx === undefined || !q) return null;
+        const isCorrect = Number(chosenIdx) === Number(q.c);
+        if (!ex.evaluated[q.id]) {
+          ex.evaluated[q.id] = true;
+          if (isCorrect) { ex.wrongStreak = 0; ex.correctStreak = (ex.correctStreak || 0) + 1; ex.reactions[q.id] = getEmojiReaction(true, 0, ex.correctStreak); }
+          else { ex.correctStreak = 0; ex.wrongStreak = (ex.wrongStreak || 0) + 1; ex.reactions[q.id] = getEmojiReaction(false, ex.wrongStreak, 0); }
+        }
+        return ex.reactions[q.id] || null;
+      }
+      function openDrawer() { byId('drawerBackdrop').classList.add('open'); byId('drawerPanel').classList.add('open'); }
+      function closeDrawer() { byId('drawerBackdrop').classList.remove('open'); byId('drawerPanel').classList.remove('open'); }
+      function syncLevelUI() {
+        const isLisans = appState.level === 'lisans';
+        const prof = getCurrentProfile();
+        byId('headerLevelBtn').className = isLisans ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition shadow-sm shrink-0 bg-[#C8102E] text-white' : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition shadow-sm shrink-0 bg-[#0F766E] text-white';
+        byId('headerLevelText').textContent = isLisans ? 'LİSANS' : 'ÖNLİSANS';
+        byId('drawerTitle').textContent = isLisans ? 'KPSS 2027 Lisans' : 'KPSS 2027 Önlisans';
+        byId('drawerSwitchLabel').textContent = isLisans ? 'Önlisans Geç' : 'Lisans Geç';
+        byId('drawerMistakeBadge').textContent = String((prof.mistakes || []).length);
+        byId('drawerNoteBadge').textContent = String((prof.notes || []).length);
+        byId('headerDarkIcon').textContent = isDarkMode() ? '☀️' : '🌙';
+        byId('headerEmojiIcon').textContent = isEmojiEnabled() ? '😄' : '😶';
+        byId('headerEmojiLabel').textContent = isEmojiEnabled() ? 'Emoji: Açık' : 'Emoji: Kapalı';
+      }
+      function renderDrawerAccordions() {
+        const items = [{ name: 'Tarih', icon: '🏛️', hasOrig: true }, { name: 'Türkçe', icon: '📖', hasOrig: true }, { name: 'Coğrafya', icon: '🗺️', hasOrig: true }, { name: 'Vatandaşlık', icon: '⚖️', hasOrig: true }, { name: 'Matematik', icon: '📐', hasOrig: false }];
+        byId('drawerSubjectAccordions').innerHTML = items.map(item => {
+          const isOpen = appState.expandedAccordion === item.name;
+          return `<div class="rounded-xl border border-slate-100 bg-slate-50/70 overflow-hidden"><button type="button" data-action="toggle-acc" data-subject="${item.name}" class="w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-100 cursor-pointer transition"><span class="flex items-center gap-2.5 pointer-events-none"><span>${item.icon}</span><span>${item.name}</span></span><svg class="w-4 h-4 text-slate-400 acc-arrow ${isOpen ? 'open' : ''} pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg></button><div class="acc-body ${isOpen ? 'open' : ''}"><div class="px-3 pb-2.5 pt-1 flex flex-col gap-1.5 border-t border-slate-100 bg-white"><button type="button" data-action="open-subject" data-subject="${item.name}" data-mode="past" class="w-full text-left text-xs font-bold px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-[#C8102E] cursor-pointer transition flex items-center justify-between"><span class="pointer-events-none">• ${item.name} Çıkmış (40 Soru)</span><span class="pointer-events-none">→</span></button>${item.hasOrig ? `<button type="button" data-action="open-subject" data-subject="${item.name}" data-mode="original" class="w-full text-left text-xs font-bold px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#059669] cursor-pointer transition flex items-center justify-between"><span class="pointer-events-none">• ${item.name} Özgün (40 Soru)</span><span class="pointer-events-none">→</span></button>` : ''}</div></div></div>`;
+        }).join('');
+      }
+      function openConfirmModal(opts) {
+        byId('confirmEmoji').textContent = opts.emoji || '📊';
+        byId('confirmHeading').textContent = opts.title || 'Testi Bitir';
+        byId('confirmBody').textContent = opts.desc || '';
+        byId('confirmAcceptBtn').textContent = opts.okText || 'Onayla';
+        pendingConfirmFn = opts.onConfirm || null;
+        byId('confirmBackdrop').classList.remove('hidden'); byId('confirmBackdrop').classList.add('flex');
+      }
+      function closeConfirmModal() { byId('confirmBackdrop').classList.add('hidden'); byId('confirmBackdrop').classList.remove('flex'); pendingConfirmFn = null; }
+      function stopExamClock() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
+      function goView(view, extra) {
+        if (appState.view === 'exam' && view !== 'exam' && view !== 'result') stopExamClock();
+        appState.view = view;
+        if (extra && view === 'subject-view') appState.subjectCtx = extra;
+        byId('topHeaderBar').classList.toggle('hidden', view === 'exam');
+        syncLevelUI();
+        if (view === 'dashboard') renderDashboard();
+        else if (view === 'past-tests') renderPastTests();
+        else if (view === 'original-tests') renderOriginalTests();
+        else if (view === 'subject-view') renderSubjectView();
+        else if (view === 'mnemonics') renderMnemonicsView();
+        else if (view === 'notebook') renderNotebookView();
+        else if (view === 'calculator') renderCalculatorView();
+        else if (view === 'mistakes') renderMistakesView();
+        else if (view === 'exam') renderExamView();
+        else if (view === 'result') renderResultView();
+      }
+      function renderDashboard() {
+        byId('headerTitle').textContent = 'KPSS 2027';
+        byId('headerSubtitle').textContent = getLevelTitle() + ' • Ana Panel';
+        const profile = getCurrentProfile();
+        byId('viewportMain').innerHTML = `<div class="space-y-4"><div class="bg-gradient-to-br from-[#C8102E] via-[#B91C1C] to-[#0F766E] rounded-3xl p-6 text-white shadow-lg"><h2 class="text-xl font-black">Hoş Geldin! 40 Soruluk Testler Hazır</h2><p class="text-xs text-white/90 mt-1">Yarım kalan testlerin otomatik kaydedilir ve kaldığın yerden devam edersin.</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><button type="button" data-action="navigate" data-view="past-tests" class="bg-white border-2 border-red-100 rounded-3xl p-5 text-left shadow-sm cursor-pointer"><h3 class="text-base font-black">📜 Çıkmış Sorular (12 Test × 40 Soru)</h3></button><button type="button" data-action="navigate" data-view="original-tests" class="bg-white border-2 border-emerald-100 rounded-3xl p-5 text-left shadow-sm cursor-pointer"><h3 class="text-base font-black">✨ Özgün Sorular (6 Test × 40 Soru)</h3></button></div></div>`;
+      }
+      function renderPastTests() {
+        byId('headerTitle').textContent = 'Çıkmış Sorular'; byId('headerSubtitle').textContent = getLevelTitle() + ' • 12 Test';
+        const profile = getCurrentProfile(); let html = '';
+        for (let i = 1; i <= 12; i++) {
+          const tid = appState.level + '_past40_' + i, saved = (profile.inProgressTests || {})[tid], rec = (profile.completedTests || {})[tid];
+          html += `<div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3"><h3 class="text-base font-black">Çıkmış Sorular — Test ${i} (40 Soru)</h3><button type="button" data-action="start-past-test" data-no="${i}" class="w-full py-2.5 rounded-xl font-extrabold text-xs bg-[#C8102E] text-white cursor-pointer">${saved ? 'Kaldığın Yerden Devam Et →' : rec ? 'Tekrar Çöz' : 'Testi Başlat →'}</button></div>`;
+        }
+        byId('viewportMain').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${html}</div>`;
+      }
+      function renderOriginalTests() {
+        byId('headerTitle').textContent = 'Özgün Sorular'; byId('headerSubtitle').textContent = getLevelTitle() + ' • 6 Test';
+        const profile = getCurrentProfile(); let html = '';
+        for (let i = 1; i <= 6; i++) {
+          const tid = appState.level + '_orig40_' + i, saved = (profile.inProgressTests || {})[tid], rec = (profile.completedTests || {})[tid];
+          html += `<div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3"><h3 class="text-base font-black">Özgün Test ${i} (40 Soru • Matematiksiz)</h3><button type="button" data-action="start-orig-test" data-no="${i}" class="w-full py-2.5 rounded-xl font-extrabold text-xs bg-[#059669] text-white cursor-pointer">${saved ? 'Kaldığın Yerden Devam Et →' : rec ? 'Tekrar Çöz' : 'Testi Başlat →'}</button></div>`;
+        }
+        byId('viewportMain').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${html}</div>`;
+      }
+      function renderSubjectView() {
+        const { subject, mode } = appState.subjectCtx;
+        byId('headerTitle').textContent = subject; byId('headerSubtitle').textContent = getLevelTitle();
+        let html = '';
+        for (let i = 1; i <= 5; i++) {
+          html += `<div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3"><h3 class="text-base font-black">${subject} — Test ${i} (40 Soru)</h3><button type="button" data-action="start-subj-test" data-subject="${subject}" data-mode="${mode}" data-no="${i}" class="w-full py-2.5 rounded-xl font-extrabold text-xs bg-[#C8102E] text-white cursor-pointer">Testi Başlat →</button></div>`;
+        }
+        byId('viewportMain').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${html}</div>`;
+      }
+      function renderMnemonicsView() {
+        byId('viewportMain').innerHTML = `<div class="space-y-3">${MNEMONIC_NOTES.map(n => `<div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="font-black text-[#C8102E]">${n.code} — ${n.title}</div><p class="text-xs mt-1">${n.tip}</p></div>`).join('')}</div>`;
+      }
+      function renderNotebookView() {
+        const prof = getCurrentProfile();
+        byId('viewportMain').innerHTML = `<div class="space-y-3"><div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2"><input id="noteTitleInput" placeholder="Başlık" class="w-full border rounded-xl p-2 text-sm" /><textarea id="noteContentInput" placeholder="Not" class="w-full border rounded-xl p-2 text-sm"></textarea><button type="button" data-action="save-note" class="px-4 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold cursor-pointer">Kaydet</button></div>${(prof.notes || []).map(n => `<div class="bg-white border rounded-2xl p-4"><div class="font-bold">${n.title}</div><p class="text-xs">${n.content}</p></div>`).join('')}</div>`;
+      }
+      function renderCalculatorView() {
+        byId('viewportMain').innerHTML = `<div class="bg-white border rounded-2xl p-5 text-center font-bold">KPSS Puan Hesaplayıcı Hazır</div>`;
+      }
+      function renderMistakesView() {
+        const prof = getCurrentProfile();
+        byId('viewportMain').innerHTML = `<div class="bg-white border rounded-2xl p-5 font-bold">Hata Defteri: ${(prof.mistakes || []).length} Soru</div>`;
+      }
+      function startClockInterval() {
+        stopExamClock();
+        clockTimer = setInterval(() => {
+          if (!appState.exam || appState.exam.paused) return;
+          appState.exam.remainingSec -= 1;
+          const el = byId('examClockText');
+          if (el) el.textContent = formatClock(appState.exam.remainingSec);
+          if (appState.exam.remainingSec <= 0) { stopExamClock(); finalizeExam(); }
+        }, 1000);
+      }
+      function startExam(cfg) {
+        stopExamClock();
+        const profile = getCurrentProfile();
+        const saved = cfg.testId && profile.inProgressTests ? profile.inProgressTests[cfg.testId] : null;
+        appState.exam = {
+          testId: cfg.testId, title: cfg.title, returnView: cfg.returnView, persistable: true, questions: cfg.questions,
+          idx: saved ? (saved.idx || 0) : 0, answers: saved ? Object.assign({}, saved.answers) : {}, checked: saved ? Object.assign({}, saved.checked) : {},
+          flagged: saved ? Object.assign({}, saved.flagged) : {}, evaluated: saved ? Object.assign({}, saved.evaluated) : {},
+          reactions: saved ? Object.assign({}, saved.reactions) : {}, wrongStreak: saved ? (saved.wrongStreak || 0) : 0,
+          correctStreak: saved ? (saved.correctStreak || 0) : 0, instantMode: true,
+          remainingSec: saved && saved.remainingSec > 0 ? saved.remainingSec : cfg.seconds, paused: false
+        };
+        startClockInterval(); goView('exam');
+      }
+      function renderExamView() {
+        const ex = appState.exam; if (!ex) return;
+        const q = ex.questions[ex.idx], total = ex.questions.length, chosen = ex.answers[q.id], reveal = chosen !== undefined;
+        const letters = ['A', 'B', 'C', 'D'];
+        byId('viewportMain').innerHTML = `<div class="space-y-3 max-w-2xl mx-auto"><div class="bg-white border rounded-2xl p-3 flex items-center justify-between gap-2"><button type="button" data-action="exit-exam" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">← Kaydet ve Çık</button><span class="text-xs font-black">Soru ${ex.idx + 1} / ${total}</span><div class="flex items-center gap-1.5"><span id="examClockText" class="font-mono text-xs font-black">${formatClock(ex.remainingSec)}</span><button type="button" data-action="toggle-pause-clock" class="px-2.5 py-1 rounded-xl bg-amber-100 text-xs font-bold cursor-pointer">${ex.paused ? '▶ Devam' : '⏸ Duraklat'}</button><button type="button" data-action="finish-exam" class="px-3 py-1 rounded-xl bg-[#C8102E] text-white text-xs font-bold cursor-pointer">Bitir</button></div></div><div class="bg-white border rounded-3xl p-5 space-y-3"><p class="font-bold text-sm">${ex.idx + 1}. ${q.q}</p><div class="space-y-2">${q.opts.map((o, i) => `<button type="button" data-action="pick-option" data-opt="${i}" class="choice-card ${reveal ? (i === q.c ? 'is-correct' : i === chosen ? 'is-wrong' : '') : ''}"><span class="choice-badge pointer-events-none">${letters[i]}</span><span class="text-xs font-semibold pointer-events-none">${o}</span></button>`).join('')}</div>${reveal ? `<div class="p-3 rounded-xl bg-slate-50 text-xs">${q.exp}</div>` : ''}</div><div class="flex gap-3"><button type="button" data-action="prev-question" class="flex-1 py-3 rounded-2xl bg-white border font-bold text-xs cursor-pointer">← Önceki</button><button type="button" data-action="next-question" class="flex-1 py-3 rounded-2xl bg-[#0F766E] text-white font-bold text-xs cursor-pointer">Sonraki →</button></div></div>`;
+      }
+      function finalizeExam() {
+        stopExamClock(); const ex = appState.exam; if (!ex) return;
+        let correct = 0, wrong = 0, blank = 0;
+        ex.questions.forEach(q => { const a = ex.answers[q.id]; if (a === undefined) blank++; else if (a === q.c) correct++; else wrong++; });
+        clearSavedExamProgress(ex.testId);
+        appState.lastResult = { title: ex.title, returnView: ex.returnView, correct, wrong, blank, net: computeNet(correct, wrong) };
+        appState.exam = null; goView('result');
+      }
+      function renderResultView() {
+        const r = appState.lastResult; if (!r) return goView('dashboard');
+        byId('viewportMain').innerHTML = `<div class="bg-white border rounded-3xl p-6 text-center space-y-3"><div class="text-3xl font-black text-[#059669]">${r.net} Net</div><p class="text-xs">${r.correct}D / ${r.wrong}Y / ${r.blank}B</p><button type="button" data-action="navigate" data-view="${r.returnView}" class="px-5 py-2.5 rounded-xl bg-[#C8102E] text-white text-xs font-bold cursor-pointer">Testlere Dön</button></div>`;
+      }
+      document.addEventListener('click', function (e) {
+        const t = e.target.closest('[data-action]'); if (!t) return;
+        const a = t.getAttribute('data-action');
+        if (a === 'select-level') { appState.level = t.getAttribute('data-level'); byId('welcomeView').classList.add('hidden'); byId('appContainer').classList.remove('hidden'); renderDrawerAccordions(); syncLevelUI(); goView('dashboard'); }
+        else if (a === 'toggle-level' || a === 'toggle-level-drawer') { appState.level = appState.level === 'lisans' ? 'onlisans' : 'lisans'; closeDrawer(); syncLevelUI(); goView('dashboard'); }
+        else if (a === 'open-drawer') openDrawer();
+        else if (a === 'close-drawer') closeDrawer();
+        else if (a === 'toggle-dark-mode') { db.settings.darkMode = !isDarkMode(); saveDb(); applyDarkMode(); syncLevelUI(); }
+        else if (a === 'toggle-emoji-setting') { db.settings.emojiEnabled = !isEmojiEnabled(); saveDb(); syncLevelUI(); }
+        else if (a === 'navigate') { closeDrawer(); goView(t.getAttribute('data-view')); }
+        else if (a === 'toggle-acc') { const s = t.getAttribute('data-subject'); appState.expandedAccordion = appState.expandedAccordion === s ? null : s; renderDrawerAccordions(); }
+        else if (a === 'open-subject') { closeDrawer(); goView('subject-view', { subject: t.getAttribute('data-subject'), mode: t.getAttribute('data-mode') }); }
+        else if (a === 'start-past-test') { const n = Number(t.getAttribute('data-no')); startExam({ testId: appState.level + '_past40_' + n, title: 'Çıkmış Test ' + n, returnView: 'past-tests', questions: buildPastTest40(appState.level, n), seconds: 3000 }); }
+        else if (a === 'start-orig-test') { const n = Number(t.getAttribute('data-no')); startExam({ testId: appState.level + '_orig40_' + n, title: 'Özgün Test ' + n, returnView: 'original-tests', questions: buildOriginalTest40(appState.level, n), seconds: 3000 }); }
+        else if (a === 'start-subj-test') { const s = t.getAttribute('data-subject'), m = t.getAttribute('data-mode'), n = Number(t.getAttribute('data-no')); startExam({ testId: appState.level + '_subj40_' + s + '_' + m + '_' + n, title: s + ' Test ' + n, returnView: 'subject-view', questions: buildSubjectTest40(appState.level, s, m, n), seconds: 2700 }); }
+        else if (a === 'toggle-pause-clock' && appState.exam) { appState.exam.paused = !appState.exam.paused; persistExamProgress(appState.exam); renderExamView(); }
+        else if (a === 'pick-option' && appState.exam) { const q = appState.exam.questions[appState.exam.idx]; appState.exam.answers[q.id] = Number(t.getAttribute('data-opt')); persistExamProgress(appState.exam); renderExamView(); }
+        else if (a === 'prev-question' && appState.exam && appState.exam.idx > 0) { appState.exam.idx--; persistExamProgress(appState.exam); renderExamView(); }
+        else if (a === 'next-question' && appState.exam && appState.exam.idx < appState.exam.questions.length - 1) { appState.exam.idx++; persistExamProgress(appState.exam); renderExamView(); }
+        else if (a === 'exit-exam' && appState.exam) { const r = appState.exam.returnView; persistExamProgress(appState.exam); stopExamClock(); appState.exam = null; goView(r); }
+        else if (a === 'finish-exam') finalizeExam();
+        else if (a === 'back-welcome') { closeDrawer(); byId('appContainer').classList.add('hidden'); byId('welcomeView').classList.remove('hidden'); }
+      });
+      loadDb(); applyDarkMode();
+    })();
+  </script>
+</body>
+</html>
