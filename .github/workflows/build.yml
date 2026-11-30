@@ -46,13 +46,21 @@ jobs:
       HAS_KEY: ${{ secrets.KEYSTORE_BASE64 != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
-        if: env.HAS_KEY == 'yes'
       - uses: actions/setup-java@v4
-        if: env.HAS_KEY == 'yes'
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-        if: env.HAS_KEY == 'yes'
         with: { gradle-version: '8.14.3' }
+      - name: İmzasız AAB derle (anahtar yoksa)
+        if: env.HAS_KEY != 'yes'
+        run: |
+          gradle bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab KPSS2027Pro-unsigned.aab
+      - uses: softprops/action-gh-release@v2
+        if: env.HAS_KEY != 'yes'
+        with:
+          tag_name: aab-unsigned-${{ github.run_number }}
+          name: KPSS 2027 Pro imzasız AAB ${{ github.run_number }}
+          files: KPSS2027Pro-unsigned.aab
       - name: Anahtarı çöz
         if: env.HAS_KEY == 'yes'
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
