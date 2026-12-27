@@ -1,0 +1,57 @@
+config_version=5
+
+[application]
+config/name="İstanbul Semaları"
+config/version="1.0.0"
+run/main_scene="res://ana.tscn"
+config/quit_on_go_back=false
+config/description="Gerçek İstanbul haritası üzerinde uçuş simülatörü"
+config/icon="res://ui/simge.png"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.03, 0.07, 0.12, 1)
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+window/energy_saving/keep_screen_on=true
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+sensors/enable_accelerometer=true
+sensors/enable_gravity=true
+
+[physics]
+
+common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=5
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=2
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=2048
+
+[shader_globals]
+g_sun={"type": "vec3", "value": Vector3(0, 1, 0)}
+g_suncol={"type": "vec3", "value": Vector3(1, 1, 1)}
+g_amb={"type": "vec3", "value": Vector3(0.1, 0.1, 0.1)}
+g_miecol={"type": "vec3", "value": Vector3(1, 1, 1)}
+g_sky={"type": "vec4", "value": Vector4(0.8, 0, 100, 0)}
+g_air={"type": "vec4", "value": Vector4(2.2, 1200, 1, 0)}
+g_origin={"type": "vec3", "value": Vector3(0, 0, 0)}
+g_cloud={"type": "vec4", "value": Vector4(0.3, 1300, 900, 0)}
+g_wet={"type": "vec4", "value": Vector4(0, 0.4, 0, 0)}
+g_sky_a={"type": "sampler3D", "value": ""}
+g_sky_b={"type": "sampler3D", "value": ""}
+g_cmap={"type": "sampler2D", "value": ""}
+g_sis={"type": "sampler2D", "value": ""}
+g_far={"type": "vec4", "value": Vector4(0, 0, 0, 0)}
+g_fary={"type": "vec3", "value": Vector3(0, 0, -1)}
+g_view={"type": "vec4", "value": Vector4(0.0016, 0, 0, 0)}

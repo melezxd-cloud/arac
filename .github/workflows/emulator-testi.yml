@@ -1,17 +1,17 @@
 name: Emülatör testi
-# .github/tetik dosyası değişince, test sürümündeki APK'yı Android emülatöründe açıp ekran görüntüsü alır
+# .github/tetik dosyası değişince oyunu kaynaktan derler, küçük bir deneme haritasıyla Android emülatöründe açar ve ekran görüntüsü alır
 on:
   push:
     branches: [istanbul-semalari]
     paths: ['.github/tetik']
 permissions:
-  contents: write
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      GH_TOKEN: ${{ github.token }}
+      GD: 4.7.2-stable
     steps:
       - uses: actions/checkout@v4
       - name: Yer aç ve KVM izni ver
@@ -20,8 +20,15 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           df -h / | tail -1
-      - name: APK indir
-        run: gh release download istanbul-semalari-test -R "$GITHUB_REPOSITORY" -p '*.apk' -D . && ls -la *.apk
+      - name: Godot kur
+        run: |
+          B=https://github.com/godotengine/godot/releases/download/$GD
+          curl -sSL -o g.zip $B/Godot_v${GD}_linux.x86_64.zip && unzip -q g.zip && sudo mv Godot_v${GD}_linux.x86_64 /usr/local/bin/godot && rm g.zip
+          D=~/.local/share/godot/export_templates/4.7.2.stable; mkdir -p $D
+          curl -sSL -o t.tpz $B/Godot_v${GD}_export_templates.tpz && unzip -q -j t.tpz 'templates/android_*' 'templates/version.txt' -d $D && rm t.tpz; ls -la $D
+          godot --version
+      - name: APK derle
+        run: bash .github/derle.sh
       - name: Emülatörde çalıştır
         uses: reactivecircus/android-emulator-runner@v2
         with:
