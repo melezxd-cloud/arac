@@ -78,7 +78,8 @@ func _indir(url: String, hedef: String, boy: int) -> String:
 		elif kod != 206 and kod != 200: return "Sunucu hatası (%d)" % kod
 		var son := Time.get_ticks_msec(); var say := 0; var sn := son
 		while h.get_status() == HTTPClient.STATUS_BODY:
-			h.poll(); var c := h.read_response_body_chunk()
+			h.poll(); if h.get_status() != HTTPClient.STATUS_BODY: break
+			var c := h.read_response_body_chunk()
 			if c.size() > 0:
 				f.store_buffer(c); bas += c.size(); inen += c.size(); say += c.size(); son = Time.get_ticks_msec()
 				if f.get_error() != OK: return "Depolama alanı yetersiz"

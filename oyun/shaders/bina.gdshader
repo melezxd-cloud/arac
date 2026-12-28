@@ -23,7 +23,7 @@ void fragment(){
 		vec2 q=lp.xz; vec2 sl=N.xz; float ls=length(sl); if(code==16&&ls>0.08){ sl/=ls; q=vec2(dot(lp.xz,vec2(-sl.y,sl.x)),dot(lp.xz,sl)*1.07); }
 		float f=smoothstep(900.0,60.0,dist); vec3 t=texture(catilar,vec3(q/(code==16?2.6:7.0),float(code-16))).rgb; alb=tint*mix(vec3(1.0),t*2.0,f*0.85); if(code==18) glass=0.12; if(code==16) alb*=vec3(1.0,0.93,0.80);
 	} else if(code==20){ alb=tint; if(tint.b>tint.r*1.6) glass=0.6; ao=0.9; }
-	float nl=max(dot(N,g_sun),0.0); vec3 li=g_suncol*nl*cs+ambient_light(N)*ao; alb*=mix(1.0,0.76,g_wet.x*0.8);
+	float nl=max(dot(N,g_sun),0.0); vec3 li=g_suncol*nl*cs+(ambient_light(N)*1.08+g_suncol*max(g_sun.y,0.0)*(1.0-up)*vec3(0.085,0.070,0.055))*ao; alb*=mix(1.0,0.76,g_wet.x*0.8);
 	vec3 col=alb*li*(1.0-glass*0.55);
 	if(glass>0.03){ vec3 R=reflect(-V,N); float F=0.05+0.95*pow(1.0-max(dot(N,V),0.0),5.0); if(code>=9&&code<=11) F=max(F,0.24); vec3 rc=R.y>0.0?sky_fast(R):(g_suncol*0.10+g_amb*0.18); float sp=pow(max(dot(R,g_sun),0.0),420.0)*14.0; col+=glass*(F*rc+g_suncol*cs*sp*F*3.0); }
 	col+=emi+alb*g_sky.w*vec3(0.050,0.034,0.018)*smoothstep(34.0,0.0,UV.y)*step(float(code),15.5);

@@ -24,7 +24,7 @@ void fragment(){
 	vec3 or=(ambient_light(N)*1.25+g_sky.w*vec3(0.050,0.040,0.030)*(0.65-0.35*N.y))*cl*(1.0-m)+go*mix(vec3(F),cl*gl,m); e=cikis(pow(max(e,vec3(0.0)),vec3(2.2))+or);
 	if(g_wet.w>0.0){ vec3 T,L; air((INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz-CAMERA_POSITION_WORLD,g_sky.z,T,L); FOG=vec4(L/max(1.0-T.g,1e-3),1.0-T.g); }
 #else
-	if(ic>0.5){ vec3 cl=pow(max(c,vec3(0.0)),vec3(2.2)); e=cikis(pow(max(e,vec3(0.0)),vec3(2.2))+cl*(g_amb*0.55+g_suncol*max(g_sun.y,0.0)*0.10+g_sky.w*vec3(0.085,0.066,0.046))); }
+	if(ic>0.5){ vec3 cl=pow(max(c,vec3(0.0)),vec3(2.2)); e=cikis(pow(max(e,vec3(0.0)),vec3(2.2))+cl*(g_amb*0.55+g_suncol*max(g_sun.y,0.0)*0.10)+pow(cl,vec3(0.6))*g_sky.w*vec3(0.075,0.060,0.044)); }
 #endif
 	ALBEDO=c; METALLIC=m; ROUGHNESS=r; SPECULAR=s; EMISSION=e;
 }
