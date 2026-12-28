@@ -4,6 +4,7 @@ render_mode use_quarter_res_pass;
 uniform sampler2D yildiz : filter_linear_mipmap, repeat_enable; uniform vec3 g_moon=vec3(0.0,1.0,0.0); uniform vec3 sun_real=vec3(0.0,1.0,0.0); uniform vec3 sun_t=vec3(1.0); uniform float cirrus=0.35;
 void sky(){
 	vec3 d=EYEDIR; float alt=g_sky.z; vec3 e=d; if(e.y<0.004) e=normalize(vec3(e.x,0.004,e.z)); vec3 c=sky_col(e,alt);
+	if(AT_CUBEMAP_PASS&&d.y<0.0) c=mix(c,(g_suncol*max(g_sun.y,0.0)+g_amb)*vec3(0.17,0.155,0.13)+g_sky.w*vec3(0.030,0.022,0.013),smoothstep(0.0,-0.12,d.y));
 	if(!AT_CUBEMAP_PASS){
 		float s=dot(d,sun_real); float disc=smoothstep(0.999962,0.999976,s); c+=sun_t*disc*42.0*step(-0.01,d.y);
 		if(g_sky.w>0.01){ vec2 u=vec2(atan(d.z,d.x)/6.2831853,asin(clamp(d.y,-1.0,1.0))/3.14159); float st=texture(yildiz,u*vec2(4.0,2.0)).r; c+=st*st*0.9*g_sky.w*smoothstep(0.02,0.35,d.y)*vec3(0.9,0.95,1.0);

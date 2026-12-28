@@ -7,7 +7,7 @@ var ucak_ad := ""; var kam_mod := 1; var kam_yon := Vector2.ZERO; var kam_uz := 
 const KAM := ["KOKPİT", "TAKİP", "SERBEST", "KANAT", "KULE"]
 const ISARET := [["Ayasofya", -1686.6, 3500.2], ["Galata Kulesi", -2168.6, 1595.1], ["Kız Kulesi", 344.0, 2093.0], ["15 Temmuz Şehitler", 2884.0, -622.0], ["FSM Köprüsü", 5174.0, -5701.0], ["Yavuz Sultan Selim", 9417.0, -18092.0], ["Çamlıca", 5513.0, 2622.0], ["Levent", 850.0, -4400.0], ["Büyükada", 10500.0, 19800.0], ["Ataşehir", 9313.0, 4219.0], ["Taksim", -1300.0, 335.0], ["Belgrad Ormanı", -2500.0, -16500.0], ["Terkos Gölü", -35000.0, -31500.0], ["Heybeliada", 7600.0, 18200.0], ["Rumeli Hisarı", 4706.0, -4975.0]]
 func _ready() -> void:
-	randomize(); Engine.max_fps = 60; Ayar.yukle(); process_priority = -10
+	randomize(); Ayar.yukle(); Engine.max_fps = int(Ayar.al("hizsinir", 60)); process_priority = -10
 	var we := WorldEnvironment.new(); add_child(we); lamba = DirectionalLight3D.new(); lamba.shadow_enabled = true; lamba.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; lamba.directional_shadow_max_distance = 34.0; lamba.shadow_bias = 0.06; lamba.shadow_normal_bias = 2.6; lamba.shadow_opacity = 0.96; add_child(lamba)
 	cam = Camera3D.new(); cam.near = 1.0; cam.far = 260000.0; cam.fov = 62; add_child(cam); cam.current = true
 	hud = Hud.new(); hud.oyun = self; var cl := CanvasLayer.new(); cl.layer = 2; add_child(cl); cl.add_child(hud); menu = Menu.new(); menu.oyun = self; var c2 := CanvasLayer.new(); c2.layer = 3; add_child(c2); c2.add_child(menu); hud.visible = false; menu.yukleme(0.0, "Hazırlanıyor"); await get_tree().process_frame; await get_tree().process_frame
@@ -36,7 +36,7 @@ func _carpis() -> void:
 		if ad != "": ucus.kaza = "%s: çarptın" % ad; return
 func kalite(k: int) -> void:
 	var q: Array = [[1.15, 700.0, 2300.0, 11000.0, 600.0, 420.0, 900.0, 320, 0.66], [1.45, 1000.0, 3400.0, 15000.0, 1000.0, 650.0, 1500.0, 520, 0.80], [1.75, 1300.0, 4500.0, 19000.0, 1500.0, 850.0, 2000.0, 720, 1.0], [2.1, 1800.0, 6200.0, 24000.0, 2000.0, 1100.0, 2600.0, 1000, 1.0]][k]
-	dunya.bolme = q[0]; dunya.r0 = q[1]; dunya.r1 = q[2]; dunya.r2 = q[3]; dunya.golge_r = q[4]; dunya.agac_r = q[5]; dunya.agac_uzak = q[6]; dunya.doku_siniri = q[7]; _olc = q[8]; get_viewport().scaling_3d_scale = _olc; dunya.m_golge.set_shader_parameter("maxd", q[4] * 1.5); get_viewport().msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][k]; bulut.kalite(k); trafik.arac_uz = [1100.0, 1900.0, 2600.0, 3400.0][k]; trafik.far_uz = [4500.0, 6500.0, 9000.0, 12000.0][k]; lamba.shadow_enabled = k > 0; Ayar.koy("kalite", k)
+	dunya.bolme = q[0]; dunya.r0 = q[1]; dunya.r1 = q[2]; dunya.r2 = q[3]; dunya.golge_r = q[4]; dunya.agac_r = q[5]; dunya.agac_uzak = q[6]; dunya.doku_siniri = q[7]; _olc = clampf([620.0, 860.0, 1080.0, 1440.0][k] / maxf(DisplayServer.window_get_size().y, 360.0), 0.4, 1.0); get_viewport().scaling_3d_scale = _olc; dunya.m_golge.set_shader_parameter("maxd", q[4] * 1.5); get_viewport().msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][k]; bulut.kalite(k); trafik.arac_uz = [1100.0, 1900.0, 2600.0, 3400.0][k]; trafik.far_uz = [4500.0, 6500.0, 9000.0, 12000.0][k]; lamba.shadow_enabled = k > 0; Ayar.koy("kalite", k)
 # ------------------------------------------------ uçuş başlatma
 const YERLER := [["İstanbul Havalimanı", "LTFM", "35R"], ["Sabiha Gökçen", "LTFJ", "24L"], ["Atatürk Havalimanı", "LTBA", "05"], ["Hezarfen Havaalanı", "LTBW", "05"], ["Boğaz üzerinde", "", ""], ["Son yaklaşma: İstanbul", "LTFM", "17L"], ["Son yaklaşma: Sabiha G.", "LTFJ", "06R"], ["Adalar üzerinde", "", ""]]
 func ucak_yukle(ad: String) -> void:
@@ -76,7 +76,9 @@ func _oto(dt: float) -> void:
 	if f < 25.0:
 		_dusuk = true; _oy = 0
 		if k > 0: kalite(k - 1); hud.mesaj("Akıcılık için görüntü ayarı düşürüldü", 2.5)
-		elif _olc > 0.5: _olc = 0.5; get_viewport().scaling_3d_scale = _olc
+		else:
+			var en := 460.0 / maxf(DisplayServer.window_get_size().y, 360.0)
+			if _olc > en + 0.01: _olc = maxf(_olc - 0.10, en); get_viewport().scaling_3d_scale = _olc
 	elif f > 56.0 and k < 2 and not _dusuk and durum == D.MENU:
 		_oy += 1; if _oy >= 2: _oy = 0; kalite(k + 1)
 ## uçağı başka bir yere taşı (yükleme perdesiyle)

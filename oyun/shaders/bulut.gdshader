@@ -29,7 +29,7 @@ void fragment(){
 				}
 				t+=ad; if(!ic&&t0<1.0) dt*=1.10;
 			}
-			float al=1.0-tr; if(al>0.004){ float dm=ds/max(ws,1e-4); vec3 T_,A_; air(rd*dm,kp.y,T_,A_); L=L*T_+A_*al; float so=1.0-smoothstep(30000.0,47000.0,dm); COLOR=vec4(sqrt(clamp(L/max(al,1e-3)/(g_air.z*6.0),0.0,1.0)),min(al*1.02,1.0)*so); }
+			float al=1.0-tr; if(al>0.004){ float dm=ds/max(ws,1e-4); vec3 T_,A_; air(rd*dm,kp.y,T_,A_); L=L*T_+A_*al; float so=1.0-smoothstep(30000.0,47000.0,dm); if(g_wet.w>0.0) so*=smoothstep(0.06,0.45,T_.g); COLOR=vec4(sqrt(clamp(L/max(al,1e-3)/(g_air.z*6.0),0.0,1.0)),min(al*1.02,1.0)*so); }
 		}
 	}
 }

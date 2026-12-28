@@ -61,6 +61,6 @@ func guncelle(dt: float, kam: Vector3) -> void:
 	S.global_shader_parameter_set("g_sky", Vector4(sx, pus, maxf(kam.y, 1.0), w)); S.global_shader_parameter_set("g_air", Vector4(lerpf(2.2, 11.0, pus) * (1.0 + 2.5 * pus * pus) * mie, lerpf(1200.0, 700.0, pus), 1.0 / poz, fmod(zaman, 3600.0))); S.global_shader_parameter_set("g_cloud", Vector4(kapalilik, taban, kalinlik, bulut_kay)); S.global_shader_parameter_set("g_wet", Vector4(yagmur, ruzgar, yagmur, sis))
 	var imza := Vector4(es, sqrt(maxf(kam.y, 1.0)) * 0.12, pus * 40.0, poz)
 	if (imza - _sis_son).length() > 0.05: _sis_son = imza; _vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	env.tonemap_exposure = poz; lamba.light_color = Color(gs.x, gs.y, gs.z) / maxf(maxf(gs.x, gs.y), maxf(gs.z, 1e-4)); lamba.light_energy = maxf(gs.x, maxf(gs.y, gs.z)) * 0.86; lamba.look_at_from_position(isik_yonu * 100.0, Vector3.ZERO, Vector3.UP if absf(isik_yonu.y) < 0.99 else Vector3.RIGHT)
+	env.tonemap_exposure = poz; lamba.light_color = Color(gs.x, gs.y, gs.z) / maxf(maxf(gs.x, gs.y), maxf(gs.z, 1e-4)); lamba.light_energy = maxf(gs.x, maxf(gs.y, gs.z)) * 0.80; lamba.look_at_from_position(isik_yonu * 100.0, Vector3.ZERO, Vector3.UP if absf(isik_yonu.y) < 0.99 else Vector3.RIGHT)
 	sky_m.set_shader_parameter("g_moon", ay); sky_m.set_shader_parameter("sun_real", gunes); sky_m.set_shader_parameter("sun_t", Tk)
 	if absf(es - _son_sky) > 0.6: _son_sky = es; sky_m.set_shader_parameter("cirrus", sirus + randf() * 0.0005)

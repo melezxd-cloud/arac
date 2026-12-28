@@ -2,20 +2,20 @@ class_name Gorev
 extends Node3D
 ## Görevler: halka turları, inişler, eğitim, gezi
 var oyun: Oyun; var ad := ""; var g := {}; var i := 0; var sure := 0.0; var halkalar := []; var bitti := false; var kacan := 0; var _on := Vector3.ZERO; var adim := 0; var _dur := 0.0; var toplam := 0; var mal: StandardMaterial3D; var mal2: StandardMaterial3D; var _bek := 0.0; var _kon := {}; var _tut := 0.0
-const BOGAZ := [[344, 2620], [900, 1350], [1950, 120], [2884, -622], [3750, -1500], [4150, -2750], [4650, -4100], [5174, -5701], [5550, -7200], [5250, -8700], [6250, -9900], [7350, -11250], [7000, -13000], [6900, -14300], [8000, -15700], [8900, -17000], [9417, -18092], [10300, -19800]]
+const BOGAZ := [[-260, 2937], [97, 1339], [1455, 318], [2884, -622], [3717, -1750], [4222, -3088], [4836, -4340], [5174, -5701], [5475, -7468], [6675, -8885], [6049, -10515], [5347, -12194], [5697, -13983], [6855, -15424], [8187, -16712], [9417, -18092], [10044, -19029], [10250, -20117]]
 const LISTE := [
 	{"id": "okul", "ad": "Uçuş okulu", "oz": "Hocanla ilk uçuşun: kalkış, düz uçuş, dönüş ve iniş.", "ucak": "marti", "yer": 2, "saat": 9.5, "hava": "Açık", "tur": "okul", "kart": "okul"},
-	{"id": "bogaz", "ad": "Boğaz turu", "oz": "Kız Kulesi'nden Karadeniz'e, üç köprünün üstünden 18 halka.", "ucak": "marti", "yer": 4, "saat": 17.6, "hava": "Parçalı bulutlu", "tur": "halka", "konum": [-900.0, 5200.0, 25.0, 300.0, 56.0], "sure": 560.0, "yuk": 190.0, "r": 85.0, "kart": "bogaz"},
+	{"id": "bogaz", "ad": "Boğaz turu", "oz": "Kız Kulesi'nden Karadeniz'e, üç köprünün üstünden 18 halka.", "ucak": "marti", "yer": 4, "saat": 17.6, "hava": "Parçalı bulutlu", "tur": "halka", "konum": [-900.0, 5200.0, 16.0, 300.0, 56.0], "sure": 740.0, "yuk": 190.0, "r": 85.0, "kart": "bogaz"},
 	{"id": "gezi", "ad": "Yarımada gezisi", "oz": "Sekiz simge yapıyı havadan ziyaret et.", "ucak": "marti", "yer": 4, "saat": 10.2, "hava": "Açık", "tur": "gezi", "konum": [-3200.0, 7200.0, 15.0, 380.0, 54.0], "sure": 600.0, "kart": "gezi"},
 	{"id": "saw", "ad": "İlk iniş", "oz": "Martı ile Sabiha Gökçen'de geniş piste süzül.", "ucak": "marti", "yer": 6, "saat": 11.0, "hava": "Açık", "tur": "inis", "kart": "saw"},
 	{"id": "hezarfen", "ad": "Kısa pist", "oz": "Hezarfen'in 600 metrelik pistine sığ.", "ucak": "marti", "yer": 3, "saat": 16.0, "hava": "Parçalı bulutlu", "tur": "inis", "pist": ["LTBW", "05"], "uz": 5200.0, "kart": "hezarfen"},
-	{"id": "motor", "ad": "Motor sustu", "oz": "Marmara üzerinde motorun durdu. Atatürk'e süzül.", "ucak": "marti", "yer": 4, "saat": 14.0, "hava": "Açık", "tur": "inis", "pist": ["LTBA", "05"], "konum": [-20600.0, 14100.0, 40.0, 1150.0, 42.0], "motorsuz": true, "kart": "motor"},
+	{"id": "motor", "ad": "Motor sustu", "oz": "Marmara üzerinde motorun durdu. Atatürk'e süzül.", "ucak": "marti", "yer": 4, "saat": 14.0, "hava": "Açık", "tur": "inis", "pist": ["LTBA", "05"], "konum": [-20600.0, 14100.0, 40.0, 1000.0, 42.0], "motorsuz": true, "kart": "motor"},
 	{"id": "ist", "ad": "İstanbul Havalimanı", "oz": "Yolcu jetiyle ILS yaklaşması, pist 17L.", "ucak": "bogazici", "yer": 5, "saat": 9.0, "hava": "Parçalı bulutlu", "tur": "inis", "kart": "ist"},
 	{"id": "gece", "ad": "Gece yaklaşması", "oz": "Şehir ışıkları altında Sabiha Gökçen'e in.", "ucak": "bogazici", "yer": 6, "saat": 22.0, "hava": "Açık", "tur": "inis", "kart": "gece"},
 	{"id": "sis", "ad": "Siste iniş", "oz": "Pisti son anda göreceksin: ILS'e güven.", "ucak": "bogazici", "yer": 5, "saat": 7.6, "hava": "Sisli", "tur": "inis", "kart": "sis"},
 	{"id": "lodos", "ad": "Lodos", "oz": "Şiddetli yan rüzgârda Atatürk'e in.", "ucak": "bogazici", "yer": 2, "saat": 15.5, "hava": "Lodos", "tur": "inis", "pist": ["LTBA", "23"], "uz": 10500.0, "ryon": 190.0, "kart": "lodos"},
-	{"id": "kopru", "ad": "Köprü altı", "oz": "Poyraz ile üç köprünün altından zamana karşı.", "ucak": "poyraz", "yer": 4, "saat": 8.2, "hava": "Açık", "tur": "halka", "konum": [-1300.0, 6000.0, 26.0, 160.0, 150.0], "sure": 185.0, "yuk": 33.0, "r": 27.0, "kart": "kopru"},
-	{"id": "alcak", "ad": "Alçaktan kuzeye", "oz": "Belgrad Ormanı ve Terkos üzerinde ağaç boyu yarış.", "ucak": "poyraz", "yer": 4, "saat": 18.7, "hava": "Parçalı bulutlu", "tur": "halka", "konum": [-900.0, -6500.0, 330.0, 330.0, 160.0], "sure": 190.0, "yuk": 75.0, "r": 70.0, "yol": [[-2600, -9800], [-4300, -12400], [-4100, -15300], [-6300, -17400], [-9100, -18600], [-10800, -21300], [-9600, -24200], [-12600, -26900], [-16800, -29900], [-21800, -32300], [-27200, -32100], [-31300, -30300], [-35300, -31600]], "kart": "alcak"}]
+	{"id": "kopru", "ad": "Köprü altı", "oz": "Poyraz ile üç köprünün altından zamana karşı.", "ucak": "poyraz", "yer": 4, "saat": 8.2, "hava": "Açık", "tur": "halka", "konum": [-1300.0, 6000.0, 19.0, 160.0, 125.0], "sure": 360.0, "yuk": 72.0, "r": 50.0, "alt": [3, 7, 15], "kart": "kopru"},
+	{"id": "alcak", "ad": "Alçaktan kuzeye", "oz": "Belgrad Ormanı ve Terkos üzerinde ağaç boyu yarış.", "ucak": "poyraz", "yer": 4, "saat": 18.7, "hava": "Parçalı bulutlu", "tur": "halka", "konum": [-900.0, -6500.0, 330.0, 330.0, 160.0], "sure": 330.0, "yuk": 75.0, "r": 70.0, "yol": [[-2600, -9800], [-4300, -12400], [-4100, -15300], [-6300, -17400], [-9100, -18600], [-10800, -21300], [-9600, -24200], [-12600, -26900], [-16800, -29900], [-21800, -32300], [-27200, -32100], [-31300, -30300], [-35300, -31600]], "kart": "alcak"}]
 const GEZI := [["Kız Kulesi", 344.0, 2096.7, 40.0, "Salacak açığındaki küçük adada. Bugünkü kule 1763'te yeniden yapıldı."], ["Ayasofya", -1691.5, 3496.8, 70.0, "537'de tamamlandı; kubbesi yerden yaklaşık 55 metre yüksekte."], ["Sultanahmet Camii", -1944.0, 3860.0, 70.0, "1609-1616 arasında yapıldı. Altı minareli."], ["Süleymaniye Camii", -3025.0, 2657.0, 80.0, "Mimar Sinan'ın eseri, 1557'de bitti."], ["Galata Kulesi", -2168.6, 1595.0, 80.0, "1348'de Cenevizliler yaptı. Hezarfen Ahmed Çelebi'nin buradan uçtuğu anlatılır."], ["Ortaköy Camii", 2255.0, -810.0, 40.0, "Büyük Mecidiye Camii, 1850'lerde Boğaz kıyısına yapıldı."], ["Rumeli Hisarı", 4706.0, -4975.0, 60.0, "1452'de, Boğaz'ın en dar yerinde, yaklaşık dört ayda yapıldı."], ["Çamlıca Kulesi", 5513.0, 2622.0, 380.0, "369 metrelik gövdesiyle şehrin en yüksek yapısı. 2021'de açıldı."]]
 static func bul(k: String) -> Dictionary:
 	for q in LISTE: if q.id == k: return q
@@ -38,8 +38,9 @@ func baslat(k: String) -> void:
 	if g.tur == "halka":
 		_malz(); var y: Array = g.get("yol", BOGAZ); toplam = y.size()
 		for n in y.size():
-			var p := Vector3(y[n][0], 0, y[n][1]); p.y = maxf(oyun.dunya.zemin_y(p.x, p.z), 0.0) + g.yuk
-			var a := Vector3(y[maxi(n - 1, 0)][0], 0, y[maxi(n - 1, 0)][1]); var b := Vector3(y[mini(n + 1, y.size() - 1)][0], 0, y[mini(n + 1, y.size() - 1)][1]); var t := TorusMesh.new(); t.inner_radius = g.r - 4.5; t.outer_radius = g.r + 1.0; t.rings = 48; t.ring_segments = 8; var m := MeshInstance3D.new(); m.mesh = t; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.material_override = mal2; add_child(m); var yon := (b - a).normalized(); halkalar.append({"m": m, "p": p, "y": yon}); m.basis = Basis.looking_at(yon, Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5)
+			var p := Vector3(y[n][0], 0, y[n][1]); p.y = maxf(oyun.dunya.zemin_y(p.x, p.z), 0.0) + g.yuk; var hr: float = g.r
+			if n in g.get("alt", []): p.y = 34.0; hr = 29.0
+			var a := Vector3(y[maxi(n - 1, 0)][0], 0, y[maxi(n - 1, 0)][1]); var b := Vector3(y[mini(n + 1, y.size() - 1)][0], 0, y[mini(n + 1, y.size() - 1)][1]); var t := TorusMesh.new(); t.inner_radius = hr - 4.5; t.outer_radius = hr + 1.0; t.rings = 48; t.ring_segments = 8; var m := MeshInstance3D.new(); m.mesh = t; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.material_override = mal2; add_child(m); var yon := (b - a).normalized(); halkalar.append({"m": m, "p": p, "y": yon, "r": hr}); m.basis = Basis.looking_at(yon, Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5)
 		halkalar[0].m.material_override = mal
 	elif g.tur == "gezi": toplam = GEZI.size()
 	oyun.hud.mesaj(g.ad, 3.0); _yazi()
@@ -66,7 +67,7 @@ func guncelle(dt: float) -> void:
 				if a < 0.0 and b >= 0.0:
 					var k: Vector3 = _on.lerp(p, -a / maxf(b - a, 1e-4)); var d: float = (k - h.p).length()
 					if d < 900.0:
-						if d < g.r + 3.0: oyun.ses.cal("halka")
+						if d < h.r + 3.0: oyun.ses.cal("halka")
 						else: kacan += 1; oyun.hud.mesaj("Halkayı kaçırdın  (+8 sn)", 1.6); oyun.ses.cal("olumsuz"); sure += 8.0
 						i += 1; if i < toplam: halkalar[i].m.material_override = mal
 				if i >= toplam: _bit(true)
