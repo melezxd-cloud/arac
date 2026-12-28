@@ -11,7 +11,7 @@ export/android/debug_keystore_pass = "android"
 export/android/java_sdk_path = "${JAVA_HOME_17_X64:-$JAVA_HOME}"
 export/android/android_sdk_path = "$SDK"
 A
-cd oyun; cp ../test/temel_kucuk.pak data/temel.pak
+ls -la test; cd oyun; cp ../test/temel_kucuk.pak data/temel.pak
 sed -i 's#^architectures/arm64-v8a=.*#architectures/arm64-v8a=false#; s#^architectures/x86_64=.*#architectures/x86_64=true#' export_presets.cfg
 timeout 900 godot --headless --path . --import > ../cikti/import.txt 2>&1 || true
 timeout 900 godot --headless --path . --export-release Android "$K/ham.apk" > ../cikti/export.txt 2>&1 || true; grep -E "ERROR|SCRIPT" ../cikti/export.txt | head -20 || true; ls -la $K/ham.apk

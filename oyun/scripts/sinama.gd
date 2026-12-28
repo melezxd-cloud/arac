@@ -29,7 +29,8 @@ func _calis() -> void:
 		if e.has("hud"): o.hud.visible = e.hud
 		if e.has("dondur"): o.durum = Oyun.D.SONUC; o.menu.gizle()
 		if e.has("cag"): o.callv(e.cag, e.get("arg", []))
-		var t0 := Time.get_ticks_msec(); var n: int = e.get("n", 14); await _kare(n); var ms := (Time.get_ticks_msec() - t0) / float(n)
+		var t0 := Time.get_ticks_msec(); var n: int = e.get("n", 14) if not e.has("kamera") else 1; if not e.has("kamera"): await _kare(n)
+		var ms := (Time.get_ticks_msec() - t0) / float(n)
 		if e.has("o"): await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg(e.o, 0.9)
 		if e.has("gost"): o.kokpit.vp.get_texture().get_image().save_jpg(e.gost, 0.92)
 		if e.has("bul"): o.bulut.vp.get_texture().get_image().save_png(e.bul)
