@@ -22,6 +22,7 @@ static func ac() -> void:
 		rapor = {"adim": a, "neden": n}
 		if a in ["govde", "cam", "pervane", "isik", "golge", "kokpit", "ses"]: d.sade[a] = 1
 	_yaz()
+	if not rapor.is_empty(): print("KARA KUTU: ", rapor)
 const NEDEN := {2: "sistem kapattı (sinyal)", 3: "bellek yetmedi", 4: "uygulama hatası", 5: "yerel çökme", 6: "uygulama yanıt vermedi", 7: "başlatma hatası", 9: "aşırı kaynak kullanımı", 13: "sistem kapattı"}
 ## Android'in tuttuğu son kapanma kaydı (Android 11 ve sonrası)
 static func _android() -> Dictionary:
@@ -30,7 +31,8 @@ static func _android() -> Dictionary:
 	var sv = JavaClassWrapper.wrap("android.os.Build$VERSION"); if sv == null or int(sv.SDK_INT) < 30: return {}
 	var am = ak.getSystemService("activity"); if am == null: return {}
 	var l = am.getHistoricalProcessExitReasons(ak.getPackageName(), 0, 4); if l == null or int(l.size()) == 0: return {}
-	var e = l.get(0); if e == null: return {}
+	var li = l.toArray(); if not li is Array or li.is_empty() or li[0] == null: return {}   # l.get(0) Godot'un kendi get işlevine takılıyor
+	var e = li[0]
 	var r := {"kod": int(e.getReason()), "durum": int(e.getStatus()), "acik": str(e.getDescription()).left(160), "bellek": int(e.getRss()) / 1024, "yer": []}
 	if r.kod == 5 and int(sv.SDK_INT) >= 33:
 		var g = e.getTraceInputStream()

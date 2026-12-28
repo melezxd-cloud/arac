@@ -31,7 +31,7 @@ void fragment(){
 		// güneş ancak pencerelerden girer: ışının kabinden çıktığı yere bak
 		float tx=(pen.x-lp.x*sign(gd.x))/max(abs(gd.x),0.02), tz=gd.z<-0.02?max(lp.z-pen.w,0.0)/-gd.z:1e3; float ty=min(tx,tz); float cy=lp.y+gd.y*ty; float acik=smoothstep(pen.y-0.03,pen.y+0.03,cy)*(1.0-smoothstep(pen.z-0.03,pen.z+0.03,cy));
 		vec3 cl=pow(max(c,vec3(0.0)),vec3(2.2)); vec3 aw=ambient_light(N)*0.55+g_amb*0.75+g_suncol*max(g_sun.y,0.0)*0.12;
-		col=cl*(1.0-0.5*m)*(aw+g_suncol*0.75*ndl*cs*acik)+g_suncol*sp*acik*0.4+cl*m*g_amb*0.6+pow(cl,vec3(0.6))*g_sky.w*vec3(0.075,0.060,0.044)+pow(max(e,vec3(0.0)),vec3(2.2));
+		col=vec3(0.010)*aw+cl*(1.0-0.5*m)*(aw+g_suncol*0.75*ndl*cs*acik)+g_suncol*sp*acik*0.4+cl*m*g_amb*0.6+pow(cl,vec3(0.6))*g_sky.w*vec3(0.075,0.060,0.044)+pow(max(e,vec3(0.0)),vec3(2.2));
 	}
 	ALBEDO=cikis(col);
 }
