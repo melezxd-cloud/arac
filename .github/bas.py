@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 son = time.time() + float(sys.argv[1]); dx, dy = (float(a) for a in sys.argv[2:4]) if len(sys.argv) > 3 else (0, 0)
 while time.time() < son:
+    if not subprocess.run(['adb', 'shell', 'pidof', 'com.istanbulsemalari.ucus'], capture_output=True).stdout.strip(): print('oyun çalışmıyor', flush=True); sys.exit(3)
     b = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout
     try: a = np.asarray(Image.open(io.BytesIO(b)).convert('RGB')).astype(int)
     except Exception: time.sleep(3); continue

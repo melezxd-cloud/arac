@@ -40,7 +40,7 @@ jobs:
           ram-size: 6144M
           disk-size: 16G
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: bash .github/emulator.sh
       - name: Sonuçları yükle
         if: always()

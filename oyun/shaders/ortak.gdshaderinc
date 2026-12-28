@@ -7,7 +7,7 @@ global uniform vec4 g_sky;        // x: LUT güneş ekseni, y: pus 0..1, z: kame
 global uniform vec4 g_air;        // x: mie yoğunluğu çarpanı, y: mie ölçek yüksekliği, z: pozlama gece katkısı, w: zaman (s)
 global uniform vec3 g_origin;     // kayan başlangıç noktası (dünya)
 global uniform vec4 g_cloud;      // x: kapalılık, y: taban (m), z: kalınlık (m), w: rüzgâr kayması
-global uniform vec4 g_wet;        // x: ıslaklık, y: rüzgâr şiddeti, z: yağmur, w: şimşek
+global uniform vec4 g_wet;        // x: ıslaklık, y: rüzgâr şiddeti, z: yağmur, w: sis tabakasının deniz düzeyindeki sönümü (1/m)
 global uniform vec4 g_view;      // x: 1 m uzaklıktaki piksel boyu
 global uniform vec4 g_far;       // iniş farı: xyz konum, w güç
 global uniform vec3 g_fary;      // iniş farı yönü
@@ -15,7 +15,7 @@ global uniform highp sampler3D g_sky_a : filter_linear, repeat_disable;
 global uniform highp sampler3D g_sky_b : filter_linear, repeat_disable;
 global uniform sampler2D g_sis : filter_linear, repeat_disable;     // 2B gök/sis tablosu (kamera yüksekliği için)
 global uniform sampler2D g_cmap : filter_linear_mipmap, repeat_enable;
-const float PI_ = 3.14159265;
+const float PI_ = 3.14159265; const float SIS_H = 90.0;
 
 // Uyumluluk çizicisi ALBEDO/COLOR'u sRGB bekler: doğrusal → sRGB
 vec3 cikis(vec3 l){ l=max(l,vec3(0.0)); return max(1.055*pow(l,vec3(0.4166667))-0.055,3.2*l*step(l,vec3(0.01))); }
@@ -46,7 +46,11 @@ vec3 sky_fast(vec3 d){
 float seg_avg(float h0, float h1, float H){ float dh=h1-h0; float a=exp(-max(h0,0.0)/H), b=exp(-max(h1,0.0)/H); return abs(dh)<1.0 ? 0.5*(a+b) : clamp(H*(a-b)/dh,0.0,1.0); }
 // hava perspektifi: rel = kameradan nokta (m), y0 = kamera yüksekliği
 vec3 air_t(vec3 rel, float y0){
-	float d=length(rel); float y1=y0+rel.y; float aR=seg_avg(y0,y1,8000.0), aM=seg_avg(y0,y1,g_air.y); return exp(-d*(vec3(5.8,13.6,33.1)*1e-6*aR+vec3(4.4e-6*g_air.x*aM)));
+	float d=length(rel); float y1=y0+rel.y; float aR=seg_avg(y0,y1,8000.0), aM=4.4e-6*g_air.x*seg_avg(y0,y1,g_air.y); if(g_wet.w>0.0) aM+=g_wet.w*seg_avg(y0,y1,SIS_H); return exp(-d*(vec3(5.8,13.6,33.1)*1e-6*aR+vec3(aM)));
+}
+// parlak ışıklar siste daha uzaktan seçilir
+vec3 air_isik(vec3 rel, float y0){
+	float d=length(rel); float y1=y0+rel.y; float aR=seg_avg(y0,y1,8000.0), aM=4.4e-6*g_air.x*seg_avg(y0,y1,g_air.y); if(g_wet.w>0.0) aM+=0.42*g_wet.w*seg_avg(y0,y1,SIS_H); return exp(-d*(vec3(5.8,13.6,33.1)*1e-6*aR+vec3(aM)));
 }
 void air(vec3 rel, float y0, out vec3 T, out vec3 L){
 	T=air_t(rel,y0); vec3 dir=rel/max(length(rel),0.01); dir.y=min(dir.y,0.004); L=sky_fast(normalize(dir))*(1.0-T);
