@@ -140,6 +140,7 @@ func ayarlar(geri: Callable) -> void:
 	var kd := func(ad: String, ac: String, a: String, mn: float, mx: float, v0: float, cb: Callable) -> void: var r: BoxContainer = satir.call(ad, ac); var c := Ui.kaydirici(mn, mx, Ayar.al(a, v0), 0.05 if mx < 10 else 1.0, func(q): Ayar.koy(a, q); cb.call()); c.size_flags_horizontal = SIZE_EXPAND_FILL; r.add_child(c)
 	kd.call("Kumanda hassasiyeti", "", "hassas", 0.5, 1.5, 1.0, func(): pass); kd.call("Kokpit görüş açısı", "", "fov", 55.0, 90.0, 70.0, func(): pass); kd.call("Motor ve efekt sesi", "", "s_motor", 0.0, 1.0, 0.8, func(): oyun.ses.duzey()); kd.call("Hoca, kule ve ikaz sesi", "", "s_konus", 0.0, 1.0, 1.0, func(): oyun.ses.duzey()); kd.call("Müzik", "", "s_muzik", 0.0, 1.0, 0.7, func(): oyun.ses.duzey())
 	sec.call(satir.call("Kare sayacı", ""), [["Kapalı", false], ["Açık", true]], bool(Ayar.al("fps", false)), func(q): Ayar.koy("fps", q))
+	var kk: BoxContainer = satir.call("Kapanma kaydı", "Oyun kendiliğinden kapandıysa nedeni"); var kb := Ui.dugme("Göster", func(): kapanma(ayarlar.bind(geri)), "ikincil", 19, Vector2(0, 58)); kb.size_flags_horizontal = SIZE_EXPAND_FILL; kk.add_child(kb)
 # ------------------------------------------------ harita paketi
 func _gb(b: float) -> String: return ("%.2f GB" % (b / 1e9)).replace(".", ",") if b > 1e9 else "%d MB" % int(b / 1e6)
 func paket() -> void:
@@ -176,6 +177,14 @@ const KUNYE := [["İstanbul Semaları", "Bağımsız ve özgün bir uçuş simü
 # ------------------------------------------------ duraklatma ve sonuç
 func _orta(k: Control, w: float) -> VBoxContainer:
 	var c := CenterContainer.new(); c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); k.add_child(c); var p := Ui.panel(Color(Ui.MUREKKEP, 0.93), 10, Vector4(34, 28, 34, 30), Color(Ui.KAGIT, 0.25), 1); p.custom_minimum_size = Vector2(w, 0); c.add_child(p); var v := Ui.kutuk(true, 12); p.add_child(v); return v
+func kapanma(geri: Callable) -> void:
+	var k := _temiz("kapanma"); _perde(k, 0.88); var v := _orta(k, 860); var r := KaraKutu.rapor; var a: String = r.get("adim", ""); v.add_child(Ui.etiket("Oyun beklenmedik kapandı" if not r.is_empty() else "Kapanma kaydı", 34, Ui.KAGIT, Ui.darkal))
+	var s := "Oyun geçen sefer kendiliğinden kapanmış. Aşağıdaki yazıyı kopyalayıp gönderirsen nedenini bulabiliriz."
+	if a in ["govde", "cam", "pervane", "isik", "golge", "kokpit", "ses"]: s = "Takılan parçayı bu sefer sade çalıştıracağım, uçuşu yeniden dene. Yine kapanırsa aşağıdaki yazıyı kopyalayıp gönder."
+	if r.is_empty(): s = "Oyun kendiliğinden kapanırsa nedeni burada görünür."
+	v.add_child(Ui.etiket(s, 21, Ui.KAGIT, Ui.orta, true)); v.add_child(Ui.cizgi()); v.add_child(Ui.etiket(KaraKutu.metin(), 18, Ui.SOLUK, Ui.orta, true)); v.add_child(Ui.bosluk(6)); var h := Ui.kutuk(false, 10); v.add_child(h)
+	var kb := Ui.dugme("Yazıyı kopyala", func(): DisplayServer.clipboard_set(KaraKutu.metin()), "ikincil", 21, Vector2(0, 70)); kb.pressed.connect(func(): kb.text = "Kopyalandı"); kb.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(kb)
+	var db := Ui.dugme("Devam et", geri, "ana", 23, Vector2(0, 70)); db.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(db)
 func durak() -> void:
 	var k := _temiz("durak"); _perde(k, 0.45); var v := _orta(k, 470); v.add_child(Ui.etiket("Ara verdin", 38, Ui.KAGIT, Ui.darkal)); v.add_child(Ui.bosluk(4)); v.add_child(Ui.dugme("Devam et", func(): oyun.surdur(), "ana", 27, Vector2(0, 78))); var h := Ui.kutuk(false, 10); v.add_child(h); for q in [["Baştan başlat", func(): oyun.yeniden()], ["Ayarlar", func(): ayarlar(durak)]]: var b := Ui.dugme(q[0], q[1], "ikincil", 21, Vector2(0, 66)); b.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(b)
 	v.add_child(Ui.dugme("Ana menü", func(): oyun.menuye(), "ikincil", 21, Vector2(0, 66)))

@@ -2,22 +2,24 @@ class_name Oyun
 extends Node3D
 ## Ana akış: yükleme → menü → uçuş → duraklatma/sonuç
 enum D { YUKLE, MENU, UCUS, DURAK, SONUC, GECIS }
-var durum := D.YUKLE; var dunya: Dunya; var gok: Gokyuzu; var yapi: Yapilar; var alan: Alan; var bulut: Bulut; var trafik: Trafik; var ucus := Ucus.new(); var pilot := Pilot.new(); var gorsel: UcakGorsel; var kokpit: Kokpit; var cam: Camera3D; var hud: Hud; var menu: Menu; var ses: Ses; var gorev: Gorev; var lamba: DirectionalLight3D
-var ucak_ad := ""; var kam_mod := 1; var kam_yon := Vector2.ZERO; var kam_uz := 1.0; var _kp := Vector3.ZERO; var _kb := Basis(); var _kulep := Vector3.ZERO; var _sars := 0.0; var bas_yon := Vector2.ZERO; var t := 0.0; var menu_a := 0.0; var secim := {}; var _hzl := 1.0; var _inis := {}; var _iz := []; var _kaza_t := 0.0; var fps_o := 60.0; var _olc := 1.0
+var durum := D.YUKLE; var dunya: Dunya; var gok: Gokyuzu; var yapi: Yapilar; var alan: Alan; var bulut: Bulut; var trafik: Trafik; var ucus := Ucus.new(); var pilot := Pilot.new(); var gorsel: UcakGorsel; var kokpit: Kokpit; var cam: Camera3D; var hud: Hud; var menu: Menu; var ses: Ses; var gorev: Gorev
+var ucak_ad := ""; var kam_mod := 1; var kam_yon := Vector2.ZERO; var kam_uz := 1.0; var _kp := Vector3.ZERO; var _kb := Basis(); var _kulep := Vector3.ZERO; var _sars := 0.0; var bas_yon := Vector2.ZERO; var t := 0.0; var menu_a := 0.0; var secim := {}; var _hzl := 1.0; var _inis := {}; var _iz := []; var _kaza_t := 0.0; var fps_o := 60.0; var _olc := 1.0; var _kokpit_oldu := false; var _kok_say := 0
 const KAM := ["KOKPİT", "TAKİP", "SERBEST", "KANAT", "KULE"]
 const ISARET := [["Ayasofya", -1686.6, 3500.2], ["Galata Kulesi", -2168.6, 1595.1], ["Kız Kulesi", 344.0, 2093.0], ["15 Temmuz Şehitler", 2884.0, -622.0], ["FSM Köprüsü", 5174.0, -5701.0], ["Yavuz Sultan Selim", 9417.0, -18092.0], ["Çamlıca", 5513.0, 2622.0], ["Levent", 850.0, -4400.0], ["Büyükada", 10500.0, 19800.0], ["Ataşehir", 9313.0, 4219.0], ["Taksim", -1300.0, 335.0], ["Belgrad Ormanı", -2500.0, -16500.0], ["Terkos Gölü", -35000.0, -31500.0], ["Heybeliada", 7600.0, 18200.0], ["Rumeli Hisarı", 4706.0, -4975.0]]
 func _ready() -> void:
-	randomize(); Ayar.yukle(); Engine.max_fps = int(Ayar.al("hizsinir", 60)); process_priority = -10
-	var we := WorldEnvironment.new(); add_child(we); lamba = DirectionalLight3D.new(); lamba.shadow_enabled = true; lamba.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; lamba.directional_shadow_max_distance = 34.0; lamba.shadow_bias = 0.06; lamba.shadow_normal_bias = 2.6; lamba.shadow_opacity = 0.96; add_child(lamba)
+	randomize(); Ayar.yukle(); KaraKutu.ac(); Engine.max_fps = int(Ayar.al("hizsinir", 60)); process_priority = -10
+	var we := WorldEnvironment.new(); add_child(we);
 	cam = Camera3D.new(); cam.near = 1.0; cam.far = 260000.0; cam.fov = 62; add_child(cam); cam.current = true
 	hud = Hud.new(); hud.oyun = self; var cl := CanvasLayer.new(); cl.layer = 2; add_child(cl); cl.add_child(hud); menu = Menu.new(); menu.oyun = self; var c2 := CanvasLayer.new(); c2.layer = 3; add_child(c2); c2.add_child(menu); hud.visible = false; menu.yukleme(0.0, "Hazırlanıyor"); await get_tree().process_frame; await get_tree().process_frame
 	dunya = Dunya.new(); add_child(dunya); menu.yukleme(0.08, "Harita paketleri açılıyor"); await get_tree().process_frame; dunya.paketleri_ac(Paketci.hazirlar())
-	gok = Gokyuzu.new(); add_child(gok); gok.kur(we, lamba); menu.yukleme(0.2, "Arazi ve gökyüzü"); await get_tree().process_frame
+	gok = Gokyuzu.new(); add_child(gok); gok.kur(we); menu.yukleme(0.2, "Arazi ve gökyüzü"); await get_tree().process_frame
 	dunya.tex_agac = load("res://tex/agac.png"); dunya.hazirla(); menu.yukleme(0.42, "Camiler, köprüler, kuleler"); await get_tree().process_frame
 	yapi = Yapilar.new(); add_child(yapi); yapi.kur(dunya); menu.yukleme(0.6, "Havalimanları"); await get_tree().process_frame
 	alan = Alan.new(); add_child(alan); alan.kur(dunya); bulut = Bulut.new(); add_child(bulut); bulut.kur(self); trafik = Trafik.new(); add_child(trafik); trafik.kur(self); menu.yukleme(0.75, "Sesler"); await get_tree().process_frame
 	ses = Ses.new(); add_child(ses); ses.kur(); gorev = Gorev.new(); gorev.oyun = self; add_child(gorev); ucus.zemin = dunya.zemin_y; ucus.engel = _engel; ucus.pist = _pist; pilot.u = ucus; kalite(Ayar.al("kalite", 1)); secim = {"ucak": "marti", "yer": 4, "saat": 10.0, "hava": "Parçalı bulutlu"}
-	menu.yukleme(0.85, "İstanbul yükleniyor"); gok.saat = 19.7; gok.hava("Parçalı bulutlu"); await _bekle(_menu_kam(0.0), 0.85); durum = D.MENU; menu.ana()
+	menu.yukleme(0.85, "İstanbul yükleniyor"); gok.saat = 19.7; gok.hava("Parçalı bulutlu"); await _bekle(_menu_kam(0.0), 0.85); durum = D.MENU
+	if KaraKutu.rapor.is_empty(): menu.ana()
+	else: menu.kapanma(menu.ana)
 func _bekle(p: Vector3, bas_: float) -> void:
 	dunya.koken_kaydir(p); cam.global_transform = Transform3D(ucus.b if durum != D.YUKLE else Basis.looking_at(Vector3(0.3, -0.15, -1)), p - dunya.koken + Vector3(0, 6, 0))
 	for i in 400:
@@ -36,7 +38,7 @@ func _carpis() -> void:
 		if ad != "": ucus.kaza = "%s: çarptın" % ad; return
 func kalite(k: int) -> void:
 	var q: Array = [[1.15, 700.0, 2300.0, 11000.0, 600.0, 420.0, 900.0, 320, 0.66], [1.45, 1000.0, 3400.0, 15000.0, 1000.0, 650.0, 1500.0, 520, 0.80], [1.75, 1300.0, 4500.0, 19000.0, 1500.0, 850.0, 2000.0, 720, 1.0], [2.1, 1800.0, 6200.0, 24000.0, 2000.0, 1100.0, 2600.0, 1000, 1.0]][k]
-	dunya.bolme = q[0]; dunya.r0 = q[1]; dunya.r1 = q[2]; dunya.r2 = q[3]; dunya.golge_r = q[4]; dunya.agac_r = q[5]; dunya.agac_uzak = q[6]; dunya.doku_siniri = q[7]; _olc = clampf([620.0, 860.0, 1080.0, 1440.0][k] / maxf(DisplayServer.window_get_size().y, 360.0), 0.4, 1.0); get_viewport().scaling_3d_scale = _olc; dunya.m_golge.set_shader_parameter("maxd", q[4] * 1.5); get_viewport().msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][k]; bulut.kalite(k); trafik.arac_uz = [1100.0, 1900.0, 2600.0, 3400.0][k]; trafik.far_uz = [4500.0, 6500.0, 9000.0, 12000.0][k]; lamba.shadow_enabled = k > 0; Ayar.koy("kalite", k)
+	dunya.bolme = q[0]; dunya.r0 = q[1]; dunya.r1 = q[2]; dunya.r2 = q[3]; dunya.golge_r = q[4]; dunya.agac_r = q[5]; dunya.agac_uzak = q[6]; dunya.doku_siniri = q[7]; _olc = clampf([620.0, 860.0, 1080.0, 1440.0][k] / maxf(DisplayServer.window_get_size().y, 360.0), 0.4, 1.0); get_viewport().scaling_3d_scale = _olc; dunya.m_golge.set_shader_parameter("maxd", q[4] * 1.5); get_viewport().msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][k]; bulut.kalite(k); trafik.arac_uz = [1100.0, 1900.0, 2600.0, 3400.0][k]; trafik.far_uz = [4500.0, 6500.0, 9000.0, 12000.0][k]; Ayar.koy("kalite", k)
 # ------------------------------------------------ uçuş başlatma
 const YERLER := [["İstanbul Havalimanı", "LTFM", "35R"], ["Sabiha Gökçen", "LTFJ", "24L"], ["Atatürk Havalimanı", "LTBA", "05"], ["Hezarfen Havaalanı", "LTBW", "05"], ["Boğaz üzerinde", "", ""], ["Son yaklaşma: İstanbul", "LTFM", "17L"], ["Son yaklaşma: Sabiha G.", "LTFJ", "06R"], ["Adalar üzerinde", "", ""]]
 func ucak_yukle(ad: String) -> void:
@@ -45,7 +47,7 @@ func ucak_yukle(ad: String) -> void:
 	if kokpit: kokpit.queue_free()
 	ucak_ad = ad; ucus.kur(ad); gorsel = UcakGorsel.new(); add_child(gorsel); gorsel.kur(ad); gorsel.golge_ekle(dunya.m_golge); kokpit = Kokpit.new(); gorsel.add_child(kokpit); kokpit.kur(ad, alan, ISARET); kokpit.gost.u = ucus; kokpit.gost.pl = pilot; ses.ucak(ad)
 func basla(s: Dictionary, gv := "") -> void:
-	secim = s; durum = D.GECIS; hud.visible = false; ses.dur(); ses.muzik(false); menu.yukleme(0.0, "Uçak hazırlanıyor"); await get_tree().process_frame; ucak_yukle(s.ucak); pilot.sifirla(); pilot.kolay = Ayar.al("kolay", true); gok.saat = s.saat; gok.hava(s.hava); var y: Array = YERLER[s.yer]; var p := ucus.p; ucus.kur(s.ucak); pilot.ils = {}; ucus.flap_h = 0.0; ucus.flap = 0.0; ucus.gaz = 0.0; ucus.motor = 0.0; ucus.fren = 0.0; ucus.park = false; ucus.spoyler = 0.0; ucus.ters = 0.0; ucus.trim = 0.0; ruzgar_ayarla(s)
+	secim = s; durum = D.GECIS; hud.visible = false; ses.dur(); ses.muzik(false); menu.yukleme(0.0, "Uçak hazırlanıyor"); KaraKutu.adim("ucak"); await get_tree().process_frame; ucak_yukle(s.ucak); pilot.sifirla(); pilot.kolay = Ayar.al("kolay", true); gok.saat = s.saat; gok.hava(s.hava); var y: Array = YERLER[s.yer]; var p := ucus.p; ucus.kur(s.ucak); pilot.ils = {}; ucus.flap_h = 0.0; ucus.flap = 0.0; ucus.gaz = 0.0; ucus.motor = 0.0; ucus.fren = 0.0; ucus.park = false; ucus.spoyler = 0.0; ucus.ters = 0.0; ucus.trim = 0.0; ruzgar_ayarla(s)
 	if s.has("konum"): var k: Array = s.konum; ucus.yerlestir(k[0], k[1], k[2], k[3], k[4], 2.0); ucus.gaz = 0.6; ucus.motor = 0.6
 	elif s.yer == 4: ucus.yerlestir(-150.0, 4900.0, 28.0, 420.0 if not p.jet else 620.0, p.hizm, 2.0); ucus.gaz = 0.62; ucus.motor = 0.62
 	elif s.yer == 7: ucus.yerlestir(4200.0, 14500.0, 125.0, 420.0 if not p.jet else 600.0, p.hizm, 2.0); ucus.gaz = 0.62; ucus.motor = 0.62
@@ -55,7 +57,21 @@ func basla(s: Dictionary, gv := "") -> void:
 			var uz := 5200.0 if not p.jet else 12000.0; ucus.yerlestir(r["x"] - r["dx"] * uz, r["z"] - r["dz"] * uz, bs, r["y"] + (uz + 300.0) * tan(deg_to_rad(3.0)), p.vapp * 1.22, 1.0); ucus.gaz = 0.4; ucus.motor = 0.4; ucus.flap_h = 0.5; ucus.flap = 0.5; ucus.takim_h = 1.0; ucus.takim = 1.0
 		else: ucus.yerlestir(r["x"] + r["dx"] * (30.0 if not p.jet else 70.0), r["z"] + r["dz"] * (30.0 if not p.jet else 70.0), bs); ucus.flap_h = 0.33 if p.jet else 0.0; ucus.flap = ucus.flap_h
 		pilot.ils = r
-	_kaza_t = 0.0; _inis = {}; _tl = {}; _tt = 0.0; _kb = ucus.b; kam_yon = Vector2(0, 0); bas_yon = Vector2.ZERO; kam_mod = Ayar.al("kam", 1); await _bekle(ucus.konum(), 0.1); kam_ayarla(kam_mod); gorev.baslat(gv); durum = D.UCUS; menu.gizle(); hud.visible = true; hud.sifirla(); ses.basla()
+	_kaza_t = 0.0; _inis = {}; _tl = {}; _tt = 0.0; _kb = ucus.b; kam_yon = Vector2(0, 0); bas_yon = Vector2.ZERO; kam_mod = Ayar.al("kam", 1); KaraKutu.adim("bekle"); await _bekle(ucus.konum(), 0.1); kam_ayarla(kam_mod); await _isit(); gorev.baslat(gv); hud.sifirla(); durum = D.UCUS; menu.gizle(); KaraKutu.adim("ucus")
+## uçağın parçalarını yükleme perdesi arkasında tek tek ilk kez çizer; takılan parça kara kutuda kalır
+func _isit() -> void:
+	for q in KaraKutu.PARCA: cam.set_cull_mask_value(KaraKutu.PARCA[q], false)
+	var gp := ucus.konum() - dunya.koken; gorsel.visible = true; gorsel.transform = Transform3D(ucus.b, gp); gorsel.durum({"flap": ucus.flap, "aileron": 0.0, "elevator": 0.0, "rudder": 0.0, "rpm": 900.0, "takim": ucus.takim, "teker": 0.0, "spoyler": 0.0, "motor": ucus.motor, "t": 0.0, "gece": 1.0, "uz": 10.0}, 0.016)
+	for q in ["govde", "cam", "pervane", "isik", "golge", "kokpit"]:
+		if KaraKutu.sade(q) and q != "govde": continue
+		if q == "kokpit" and kam_mod != 0: cam.set_cull_mask_value(KaraKutu.PARCA[q], true); continue
+		KaraKutu.adim(q); cam.set_cull_mask_value(KaraKutu.PARCA[q], true)
+		for i in 3:
+			_kamera(0.016, gp); if kam_mod == 0: kokpit.guncelle(ucus)
+			await get_tree().process_frame
+	if kam_mod == 0: _kokpit_oldu = true
+	KaraKutu.adim("gosterge"); hud.visible = true; hud.queue_redraw(); await get_tree().process_frame; await get_tree().process_frame
+	if not KaraKutu.sade("ses"): KaraKutu.adim("ses"); ses.basla(); await get_tree().process_frame; await get_tree().process_frame
 func ruzgar_ayarla(s: Dictionary) -> void: var a := deg_to_rad(s.get("ryon", 205.0 if s.hava == "Lodos" else 28.0)); var h: float = gok.hedef.get("ruzgar", 0.3) * 13.0; ucus.ruzgar = Vector3(-sin(a), 0, cos(a)) * h; ucus.turb = gok.hedef.get("ruzgar", 0.3) * 1.6
 ## kule konuşmaları
 var _tl := {}; var _tt := 0.0
@@ -85,7 +101,7 @@ func _oto(dt: float) -> void:
 func isinla(hazirla: Callable) -> void:
 	durum = D.GECIS; hud.visible = false; ses.sus(true, false); menu.yukleme(0.0, "Yaklaşma hazırlanıyor"); hazirla.call(); _kb = ucus.b; _kp = Vector3.ZERO; await _bekle(ucus.konum(), 0.1); durum = D.UCUS; menu.gizle(); hud.visible = true; ses.sus(false)
 func menuye() -> void:
-	durum = D.MENU; hud.visible = false; ses.dur(); gorev.bitir()
+	KaraKutu.adim(""); durum = D.MENU; hud.visible = false; ses.dur(); gorev.bitir()
 	if gorsel: gorsel.visible = false
 	gok.saat = 19.7; gok.hava("Parçalı bulutlu"); RenderingServer.global_shader_parameter_set("g_view", Vector4(0.0012, 0, 0, 0)); cam.near = 1.0; menu.ana()
 func duraklat() -> void:
@@ -119,7 +135,8 @@ func _process(dt: float) -> void:
 		var akt := durum == D.UCUS; var ud := dt if akt else 0.0; if _kaza_t > 0.0: _kaza_t += dt; if _kaza_t > 2.6 and durum == D.UCUS: durum = D.SONUC; ses.dur(); menu.kaza(ucus.kaza)
 		gok.guncelle(ud, _kp if _kp != Vector3.ZERO else ucus.konum()); _koken(ucus.konum()); var gp := ucus.konum() - dunya.koken; gorsel.visible = true; gorsel.transform = Transform3D(ucus.b, gp); var rpm := lerpf(ucus.p.rpm0, ucus.p.rpm1, ucus.motor)
 		_hzl += ucus.teker_hiz * ud / 0.2 if ucus.yerde else 0.0; gorsel.durum({"flap": ucus.flap, "aileron": ucus.yuz.x, "elevator": ucus.yuz.z, "rudder": ucus.yuz.y, "rpm": rpm if _kaza_t <= 0 else 0.0, "takim": ucus.takim, "teker": fmod(_hzl, TAU), "spoyler": ucus.spoyler, "motor": ucus.motor, "t": t, "gece": gok.gece, "uz": (cam.position - gp).length()}, ud); _kamera(dt, gp); p = cam.position + dunya.koken; if kam_mod == 0: kokpit.guncelle(ucus)
-		if akt: gorev.guncelle(dt); ses.guncelle(self, dt)
+		if akt: gorev.guncelle(dt); if not KaraKutu.sade("ses"): ses.guncelle(self, dt)
+		if _kok_say > 0: _kok_say -= 1; if _kok_say == 0: KaraKutu.adim("ucus")
 	_kp = p; dunya.gece = gok.gece; dunya.guncelle(p); yapi.guncelle(p); alan.guncelle(); trafik.guncelle(dt if durum != D.DURAK else 0.0, p); bulut.guncelle(dt if durum != D.DURAK else 0.0, p); var ic := kam_mod == 0 and durum != D.MENU
 	RenderingServer.global_shader_parameter_set("g_view", Vector4(2.0 * tan(deg_to_rad(cam.fov * 0.5)) / maxf(get_viewport().get_visible_rect().size.y * _olc, 1.0), 1.0 if ic else 0.0, 0, 0))
 	if hud.visible: hud.queue_redraw()
@@ -128,7 +145,9 @@ func _process(dt: float) -> void:
 	if fg <= 0.0: RenderingServer.global_shader_parameter_set("g_far", Vector4.ZERO)
 func _koken(p: Vector3) -> void: if absf(p.x - dunya.koken.x) > 1500.0 or absf(p.z - dunya.koken.z) > 1500.0: var e := dunya.koken; dunya.koken_kaydir(Vector3(roundf(p.x), 0, roundf(p.z))); var f := e - dunya.koken; cam.position += f; bulut.kaydir(f)
 func kam_ayarla(m: int) -> void:
-	kam_mod = m; var ic := m == 0; gorsel.ic_gorunum(ic); kokpit.visible = ic; cam.near = 1.0; Ayar.koy("kam", m); kam_yon = Vector2.ZERO; bas_yon = Vector2.ZERO; ses.ic(ic); lamba.directional_shadow_max_distance = 7.0 if ic else (30.0 if not ucus.p.jet or ucak_ad == "poyraz" else 90.0)
+	if m == 0 and KaraKutu.sade("kokpit"): m = 1
+	if m == 0 and durum != D.GECIS and not _kokpit_oldu: _kokpit_oldu = true; KaraKutu.adim("kokpit"); _kok_say = 6
+	kam_mod = m; var ic := m == 0; gorsel.ic_gorunum(ic); kokpit.visible = ic; cam.near = 1.0; Ayar.koy("kam", m); kam_yon = Vector2.ZERO; bas_yon = Vector2.ZERO; ses.ic(ic)
 	if m == 4: _kule()
 func _kule() -> void: var y := ucus.v.normalized() if ucus.v.length() > 5 else -ucus.b.z; var n := Vector3(-y.z, 0, y.x).normalized(); var q: Vector3 = ucus.konum() + y * maxf(ucus.v.length() * 4.5, 60.0) + n * (26.0 + ucus.p.b * 1.6) * (1 if randf() > 0.5 else -1); q.y = maxf(q.y - 3.0 + randf() * 14.0, dunya.zemin_y(q.x, q.z) + 2.5 + dunya.bina_y(q.x, q.z)); _kulep = q
 func _kamera(dt: float, gp: Vector3) -> void:
@@ -146,6 +165,8 @@ func _kamera(dt: float, gp: Vector3) -> void:
 			cam.transform = Transform3D(Basis.looking_at(u, Vector3.UP), kp); cam.fov = clampf(rad_to_deg(2.0 * atan(L * 1.1 / maxf(u.length(), 1.0))), 7.0, 58.0)
 func _yuk(p: Vector3) -> Vector3: var w := p + dunya.koken; var g := dunya.zemin_y(w.x, w.z) + 1.6; p.y = maxf(p.y, g); return p
 func _notification(n: int) -> void:
+	if n == NOTIFICATION_APPLICATION_PAUSED: KaraKutu.ara(true)
+	elif n == NOTIFICATION_APPLICATION_RESUMED and (durum == D.UCUS or durum == D.DURAK or durum == D.GECIS): KaraKutu.ara(false)
 	match n:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if durum == D.UCUS: duraklat()

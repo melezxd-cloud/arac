@@ -8,14 +8,14 @@ const YER := {
 	"poyraz": {"lovye": Vector3(0, 0.07, -2.13), "gaz_kolu": Vector3(-0.30, 0.214, -1.90), "takim_kolu": Vector3(-0.292, 0.47, -2.455)}}
 func kur(ad_: String, al: Alan, isaret: Array) -> void:
 	ad = ad_; vp = SubViewport.new(); vp.size = Vector2i(1280, 960); vp.disable_3d = true; vp.transparent_bg = false; vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; gost = Gosterge.new(); gost.size = Vector2(1280, 960); gost.al = al; gost.isaret = isaret; gost.harita = load("res://tex/harita.png"); vp.add_child(gost); add_child(vp)
-	var ag := Yapilar.oku("res://models/%s_ic.bin" % ad); mat = ShaderMaterial.new(); mat.shader = load("res://shaders/ucak.gdshader"); mat.set_shader_parameter("doku", load("res://models/%s_ic.png" % ad)); mat.set_shader_parameter("detay", Dunya.doku("res://tex/detay.bin", 512, 512, Image.FORMAT_ETC2_RGB8)); mat.set_shader_parameter("ic", 1.0)
+	var ag := Yapilar.oku("res://models/%s_ic.bin" % ad); mat = ShaderMaterial.new(); mat.shader = load("res://shaders/ucak.gdshader"); mat.set_shader_parameter("doku", load("res://models/%s_ic.png" % ad)); mat.set_shader_parameter("detay", Dunya.doku("res://tex/detay.bin", 512, 512, Image.FORMAT_ETC2_RGB8)); mat.set_shader_parameter("ic", 1.0); mat.set_shader_parameter("pen", {"marti": Vector4(0.50, 0.46, 0.90, -0.80), "bogazici": Vector4(1.00, 0.58, 1.18, -15.55), "poyraz": Vector4(0.46, 0.60, 99.0, -2.9)}[ad])
 	ek = ShaderMaterial.new(); ek.shader = load("res://shaders/ekran.gdshader"); ek.set_shader_parameter("ekran", vp.get_texture()); var hd := ShaderMaterial.new(); hd.shader = load("res://shaders/hudcam.gdshader"); hd.set_shader_parameter("ekran", vp.get_texture()); hd.render_priority = 16
 	cam_m = ShaderMaterial.new(); cam_m.shader = load("res://shaders/cam.gdshader"); cam_m.set_shader_parameter("doku", load("res://models/%s_ic.png" % ad)); cam_m.set_shader_parameter("ic", 1.0); cam_m.render_priority = 12
 	for k in ag:
-		var m := MeshInstance3D.new(); m.mesh = ag[k]; m.name = k; add_child(m); p[k] = m; m.material_override = ek if k == "ekranlar" else (hd if k == "hud_isik" else mat); m.extra_cull_margin = 3.0
+		var m := MeshInstance3D.new(); m.mesh = ag[k]; m.name = k; add_child(m); p[k] = m; m.layers = 1 << 15; m.material_override = ek if k == "ekranlar" else (hd if k == "hud_isik" else mat); m.extra_cull_margin = 3.0
 		if k in ["ekranlar", "hud_isik"]: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if YER[ad].has(k): m.position = YER[ad][k]
-		if k == "kabuk": var c := MeshInstance3D.new(); c.mesh = ag[k]; c.material_override = cam_m; c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(c)
+		if k == "kabuk": var c := MeshInstance3D.new(); c.mesh = ag[k]; c.material_override = cam_m; c.layers = 1 << 15; c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(c)
 func guncelle(u: Ucus) -> void:
 	kare += 1
 	if kare % 2 == 0: gost.queue_redraw(); vp.render_target_update_mode = SubViewport.UPDATE_ONCE

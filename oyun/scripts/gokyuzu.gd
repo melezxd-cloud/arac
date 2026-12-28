@@ -6,7 +6,7 @@ var kapalilik := 0.35; var pus := 0.15; var ruzgar := 0.35; var yagmur := 0.0; v
 var hedef := {}
 var gunes := Vector3.UP; var ay := Vector3.UP; var isik_yonu := Vector3.UP; var gece := 0.0; var poz := 1.0; var gunes_yuk := 0.0
 var gunes_renk := Color.WHITE; var ortam_renk := Color.WHITE
-var env: Environment; var sky_m: ShaderMaterial; var lamba: DirectionalLight3D; var zaman := 0.0; var bulut_kay := 0.0
+var env: Environment; var sky_m: ShaderMaterial; var zaman := 0.0; var bulut_kay := 0.0
 var _t: Dictionary; var _es: Array; var _tut := []; var _son_sky := -99.0
 const HAVA := {
 	"Açık": {"kapalilik": 0.10, "pus": 0.05, "ruzgar": 0.25, "yagmur": 0.0, "taban": 1600.0, "kalinlik": 700.0, "sirus": 0.22, "sis": 0.0, "mie": 1.0},
@@ -19,12 +19,12 @@ static func _hacim(yol: String) -> ImageTexture3D:
 	var b := FileAccess.get_file_as_bytes(yol); var im: Array[Image] = []; var p := 96 * 64 * 8
 	for i in 32: im.append(Image.create_from_data(96, 64, false, Image.FORMAT_RGBAH, b.slice(i * p, (i + 1) * p)))
 	var t := ImageTexture3D.new(); t.create(Image.FORMAT_RGBAH, 96, 64, 32, false, im); return t
-func kur(we: WorldEnvironment, l: DirectionalLight3D) -> void:
+func kur(we: WorldEnvironment) -> void:
 	_t = JSON.parse_string(FileAccess.get_file_as_string("res://data/sky.json")); _es = _t["es"]
 	var a := _hacim("res://data/sky_acik.bin"); var b := _hacim("res://data/sky_puslu.bin"); var cm := load("res://tex/bulut.png"); _tut = [a, b, cm]
 	RenderingServer.global_shader_parameter_set("g_sky_a", a); RenderingServer.global_shader_parameter_set("g_sky_b", b); RenderingServer.global_shader_parameter_set("g_cmap", cm)
 	env = Environment.new(); env.background_mode = Environment.BG_SKY; var s := Sky.new(); sky_m = ShaderMaterial.new(); sky_m.shader = load("res://shaders/gok.gdshader"); sky_m.set_shader_parameter("yildiz", load("res://tex/yildiz.png"))
-	s.sky_material = sky_m; s.radiance_size = Sky.RADIANCE_SIZE_64; s.process_mode = Sky.PROCESS_MODE_QUALITY; env.sky = s; env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY; env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_white = 6.0; we.environment = env; lamba = l
+	s.sky_material = sky_m; s.radiance_size = Sky.RADIANCE_SIZE_64; s.process_mode = Sky.PROCESS_MODE_QUALITY; env.sky = s; env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED; env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_white = 6.0; we.environment = env
 	_vp = SubViewport.new(); _vp.size = Vector2i(64, 64); _vp.disable_3d = true; _vp.render_target_update_mode = SubViewport.UPDATE_ONCE; var cr := ColorRect.new(); cr.size = Vector2(64, 64); var m := ShaderMaterial.new(); m.shader = load("res://shaders/sis.gdshader"); cr.material = m; _vp.add_child(cr); add_child(_vp)
 	RenderingServer.global_shader_parameter_set("g_sis", _vp.get_texture()); guncelle(0.0, Vector3.ZERO)
 var _vp: SubViewport; var _sis_son := Vector4(-9, 0, 0, 0)
@@ -61,6 +61,6 @@ func guncelle(dt: float, kam: Vector3) -> void:
 	S.global_shader_parameter_set("g_sky", Vector4(sx, pus, maxf(kam.y, 1.0), w)); S.global_shader_parameter_set("g_air", Vector4(lerpf(2.2, 11.0, pus) * (1.0 + 2.5 * pus * pus) * mie, lerpf(1200.0, 700.0, pus), 1.0 / poz, fmod(zaman, 3600.0))); S.global_shader_parameter_set("g_cloud", Vector4(kapalilik, taban, kalinlik, bulut_kay)); S.global_shader_parameter_set("g_wet", Vector4(yagmur, ruzgar, yagmur, sis))
 	var imza := Vector4(es, sqrt(maxf(kam.y, 1.0)) * 0.12, pus * 40.0, poz)
 	if (imza - _sis_son).length() > 0.05: _sis_son = imza; _vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	env.tonemap_exposure = poz; lamba.light_color = Color(gs.x, gs.y, gs.z) / maxf(maxf(gs.x, gs.y), maxf(gs.z, 1e-4)); lamba.light_energy = maxf(gs.x, maxf(gs.y, gs.z)) * 0.80; lamba.look_at_from_position(isik_yonu * 100.0, Vector3.ZERO, Vector3.UP if absf(isik_yonu.y) < 0.99 else Vector3.RIGHT)
+	env.tonemap_exposure = poz
 	sky_m.set_shader_parameter("g_moon", ay); sky_m.set_shader_parameter("sun_real", gunes); sky_m.set_shader_parameter("sun_t", Tk)
 	if absf(es - _son_sky) > 0.6: _son_sky = es; sky_m.set_shader_parameter("cirrus", sirus + randf() * 0.0005)
