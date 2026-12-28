@@ -29,12 +29,23 @@ var alfa := 0.0; var beta := 0.0; var tas := 0.0; var ias := 0.0; var gy := 1.0;
 var zemin: Callable; var engel: Callable; var pist: Callable
 var kaza := ""; var olay := []     # olay: "teker", vs, ...
 var teker_hiz := 0.0; var hava_yuk := 0.0; var _havada := 0.0; var _kosu := 0.0
-func kur(t: String) -> void: tip = t; p = TIP[t]; yakit = p.yakit * 0.7
+var saglam := 1.0   # kolay modda takım daha dayanıklı
+var _clm := [1.3, 1.9]   # en büyük taşıma katsayısı: flap kapalı, tam açık
+func kur(t: String) -> void:
+	tip = t; p = TIP[t]; yakit = p.yakit * 0.7
+	for f in 2:
+		var en := 0.5
+		for i in 48:
+			var ad := i * 0.5; var ar := deg_to_rad(ad); var sg := 1.0 / (1.0 + exp(-(ad - (p.as + p.asf * f)) * 1.1)); en = maxf(en, lerpf(p.CL0 + p.CLa * ar + p.dCLf * f, 1.05 * sin(2.0 * ar), sg))
+		_clm[f] = en
+## şu anki flapla tutunma kaybı hızı (gösterge hızı, m/s)
+func vs() -> float: return sqrt(2.0 * float(p.m) * 9.80665 / (RHO0 * float(p.S) * lerpf(_clm[0], _clm[1], flap)))
 func konum() -> Vector3: return Vector3(x, y, z)
 func yerlestir(px: float, pz: float, bas: float, yuk_: float = -1.0, hiz := 0.0, yunus := 0.0) -> void:
 	x = px; z = pz; w = Vector3.ZERO; kaza = ""; olay.clear(); perdovites = false; b = Basis(Vector3.UP, -deg_to_rad(bas)) * Basis(Vector3.RIGHT, deg_to_rad(yunus)); var g: float = zemin.call(px, pz)
 	if yuk_ < 0: y = g - p.teker[1][0].y - 0.02; v = Vector3.ZERO; takim = 1.0; takim_h = 1.0; yerde = true; _havada = 0.0
 	else: y = yuk_; v = -b.z * hiz; yerde = false; takim_h = 0.0 if p.takim else 1.0; takim = takim_h; _havada = 99.0
+	hava_yuk = y - g + p.teker[1][0].y; tas = v.length(); ias = tas * sqrt(exp(-y / 8900.0)); teker_hiz = tas
 func adim(dt: float) -> void:
 	var n := 4; var h := dt / n
 	_turbulans(dt); flap = move_toward(flap, flap_h, dt * (0.16 if p.jet else 0.28)); takim = move_toward(takim, takim_h, dt * 0.16)
@@ -85,7 +96,7 @@ func _alt(h: float) -> void:
 				var fb: float = p.fren * maxf(fren, 1.0 if park else 0.0) if t[4] else 0.0; var fi := -clampf(vi * 2.2, -1, 1) * fn * (roll + fb); if absf(vi) < 0.25 and (park or fren > 0.5): fi = -vi * p.m * 3.0
 				var fy := -clampf(vy * (3.2 if absf(vi) > 3.0 else 1.8), -1, 1) * fn * mu; var ft := up * fn + il * fi + ya * fy; Fw += ft; M += b.transposed() * r.cross(ft); top += fn
 			yuk[i] = maxf(d, 0.0)
-		if yd and not yerde: olay.append({"tur": "teker", "vs": -v.y, "g": top / (p.m * 9.81), "hava": _havada, "hiz": Vector2(v.x, v.z).length()}); if -v.y > p.sertvs and _havada > 1.0: kaza = "Çok sert iniş: iniş takımı kırıldı"
+		if yd and not yerde: olay.append({"tur": "teker", "vs": -v.y, "g": top / (p.m * 9.81), "hava": _havada, "hiz": Vector2(v.x, v.z).length()}); if -v.y > p.sertvs * saglam and _havada > 1.0: kaza = "Çok sert iniş: iniş takımı kırıldı"
 		for r0 in p.govde:
 			var r: Vector3 = b * r0; if zemin.call(x + r.x, z + r.z) > y + r.y + 0.05: 
 				var sp := v.length(); if sp > 6.0 or r0.x != 0.0 and sp > 3.0: kaza = "Yere çarptın" if hava_yuk > 1.5 or -v.y > 3 else ("Kanat yere sürttü" if r0.x != 0.0 else "Gövde yere sürttü")

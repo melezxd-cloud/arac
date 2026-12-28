@@ -52,8 +52,11 @@ vec3 air_t(vec3 rel, float y0){
 vec3 air_isik(vec3 rel, float y0){
 	float d=length(rel); float y1=y0+rel.y; float aR=seg_avg(y0,y1,8000.0), aM=4.4e-6*g_air.x*seg_avg(y0,y1,g_air.y); if(g_wet.w>0.0) aM+=0.42*g_wet.w*seg_avg(y0,y1,SIS_H); return exp(-d*(vec3(5.8,13.6,33.1)*1e-6*aR+vec3(aM)));
 }
+vec3 sis_renk(vec3 d){ return sky_fast(normalize(vec3(d.x,0.004,d.z)))*(1.0+0.25*max(d.y,0.0)); }
 void air(vec3 rel, float y0, out vec3 T, out vec3 L){
-	T=air_t(rel,y0); vec3 dir=rel/max(length(rel),0.01); dir.y=min(dir.y,0.004); L=sky_fast(normalize(dir))*(1.0-T);
+	float d=length(rel); float y1=y0+rel.y; T=exp(-d*(vec3(5.8,13.6,33.1)*1e-6*seg_avg(y0,y1,8000.0)+vec3(4.4e-6*g_air.x*seg_avg(y0,y1,g_air.y))));
+	vec3 dir=rel/max(d,0.01); vec3 e=dir; e.y=min(e.y,0.004); L=sky_fast(normalize(e))*(1.0-T);
+	if(g_wet.w>0.0){ float k=exp(-d*g_wet.w*seg_avg(y0,y1,SIS_H)); L=L*k+sis_renk(dir)*(1.0-k); T*=k; }
 }
 float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec2 h22(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }

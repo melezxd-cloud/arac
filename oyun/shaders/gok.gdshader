@@ -10,6 +10,6 @@ void sky(){
 			float m=dot(d,g_moon); float md=smoothstep(0.99995,0.99997,m); c+=md*vec3(1.5,1.45,1.3)*(0.75+0.25*texture(yildiz,d.xz*9.0).g); c+=vec3(0.10,0.12,0.16)*pow(max(m,0.0),900.0)*g_sky.w; }
 		if(cirrus>0.01&&d.y>0.02){ vec2 p=d.xz/(d.y+0.14)*0.62+vec2(g_air.w*0.0004,0.0); float n=textureLod(g_cmap,p*vec2(0.070,0.13),2.0).g*0.66+textureLod(g_cmap,p*vec2(0.21,0.44)+0.3,2.5).g*0.34; float a=smoothstep(0.40,0.95,n)*cirrus*smoothstep(0.02,0.35,d.y); vec3 cc=sun_t*(0.36+0.8*hg(s,0.60))*0.85+g_amb*0.9; c=mix(c,cc,clamp(a,0.0,0.55)); }
 	}
-	if(g_wet.w>0.0){ float t=g_wet.w*SIS_H*exp(-max(alt,0.0)/SIS_H)/max(d.y+0.006,0.006); c=mix(sky_fast(normalize(vec3(d.x,0.004,d.z)))*(1.0+0.25*max(d.y,0.0)),c,exp(-t)); }
+	if(g_wet.w>0.0){ float t=g_wet.w*SIS_H*exp(-max(alt,0.0)/SIS_H)/max(d.y+0.006,0.006); c=mix(sis_renk(d),c,exp(-t)); }
 	COLOR=cikis(c);
 }

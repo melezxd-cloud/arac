@@ -62,7 +62,7 @@ func _op(k: String, c: float) -> void:
 	match k[1]:
 		"0": pl.op_bas = fposmod(pl.op_bas + y * (5.0 if c < 2 else 10.0), 360.0); pl.op_mod = "BAŞ"
 		"1": pl.op_irt = clampf(pl.op_irt + y * 50.0 * c, 50.0, 9000.0)
-		"2": pl.op_hiz = clampf(pl.op_hiz + y * 10.0 / 3.6, oyun.ucus.p.vs0 * 1.15, oyun.ucus.p.vne * 0.92); pl.op_gaz = true
+		"2": pl.op_hiz = clampf(pl.op_hiz + y * 10.0 / 3.6, oyun.ucus.vs() * 1.17, oyun.ucus.p.vne * 0.92); pl.op_gaz = true
 func _gaz(p: Vector2) -> void: var r: Rect2 = D["gaz"]; oyun.ucus.gaz = clampf(1.0 - (p.y - r.position.y - 26) / (r.size.y - 52), 0, 1)
 func _dum(p: Vector2) -> void: if D.has("dumen"): var r: Rect2 = D["dumen"]; dumen = clampf((p.x - r.get_center().x) / (r.size.x * 0.5 - 30), -1, 1)
 func _surukle(i: int, p: Vector2, rel: Vector2) -> void:
@@ -188,7 +188,7 @@ func _durak(r: Rect2) -> void: _pan(r); var c := r.get_center(); draw_rect(Rect2
 func _kamikon(r: Rect2) -> void: _pan(r); var c := r.get_center() - Vector2(4, 0); draw_rect(Rect2(c.x - 17, c.y - 11, 27, 22), Color.WHITE, false, 2.5); draw_colored_polygon([c + Vector2(12, -3), c + Vector2(23, -10), c + Vector2(23, 10), c + Vector2(12, 3)], Color.WHITE); draw_circle(c + Vector2(-4, 0), 4.5, Color.WHITE)
 func _ustserit(W: float) -> void:
 	var u := oyun.ucus; var kok := oyun.kam_mod == 0; var w := 116.0; var n := 4; var x := W * 0.5 - w * n * 0.5 - 20.0; var h := 74.0 if not kok else 46.0; _pan(Rect2(x, 14, w * n, h)); var vs := u.v.y
-	var L := [["HIZ", "%d" % int(u.ias * 3.6), "km/s", u.ias < u.p.vs0 * 1.12 and not u.yerde], ["İRTİFA", "%d" % int(maxf(u.y, 0)), "metre", false], ["BAŞ", "%03d°" % (int(roundf(u.bas())) % 360), "", false], ["DİKEY", "%+.1f" % vs if absf(vs) > 0.05 else "0.0", "m/s", vs < -8.0 and u.hava_yuk < 300]]
+	var L := [["HIZ", "%d" % int(u.ias * 3.6), "km/s", u.ias < u.vs() * 1.12 and not u.yerde], ["İRTİFA", "%d" % int(maxf(u.y, 0)), "metre", false], ["BAŞ", "%03d°" % (int(roundf(u.bas())) % 360), "", false], ["DİKEY", "%+.1f" % vs if absf(vs) > 0.05 else "0.0", "m/s", vs < -8.0 and u.hava_yuk < 300]]
 	for i in n:
 		var c := Vector2(x + w * (i + 0.5), 0); if i > 0: draw_line(Vector2(x + w * i, 24), Vector2(x + w * i, 4 + h), Color(1, 1, 1, 0.18), 1)
 		if kok: _y(L[i][1], Vector2(c.x, 37), 24, Ui.KEHRIBAR if L[i][3] else Color.WHITE, 1, Ui.sayi)

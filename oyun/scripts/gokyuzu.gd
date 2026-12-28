@@ -12,7 +12,7 @@ const HAVA := {
 	"Açık": {"kapalilik": 0.10, "pus": 0.05, "ruzgar": 0.25, "yagmur": 0.0, "taban": 1600.0, "kalinlik": 700.0, "sirus": 0.22, "sis": 0.0, "mie": 1.0},
 	"Parçalı bulutlu": {"kapalilik": 0.42, "pus": 0.14, "ruzgar": 0.40, "yagmur": 0.0, "taban": 1350.0, "kalinlik": 1100.0, "sirus": 0.16, "sis": 0.0, "mie": 1.0},
 	"Çok bulutlu": {"kapalilik": 0.74, "pus": 0.30, "ruzgar": 0.50, "yagmur": 0.0, "taban": 1150.0, "kalinlik": 1300.0, "sirus": 0.25, "sis": 0.0, "mie": 1.0},
-	"Sisli": {"kapalilik": 0.16, "pus": 0.55, "ruzgar": 0.10, "yagmur": 0.0, "taban": 1500.0, "kalinlik": 600.0, "sirus": 0.20, "sis": 0.017, "mie": 1.0},
+	"Sisli": {"kapalilik": 0.16, "pus": 0.55, "ruzgar": 0.10, "yagmur": 0.0, "taban": 1500.0, "kalinlik": 600.0, "sirus": 0.20, "sis": 0.0115, "mie": 1.0},
 	"Yağmurlu": {"kapalilik": 0.93, "pus": 0.62, "ruzgar": 0.65, "yagmur": 0.8, "taban": 850.0, "kalinlik": 1700.0, "sirus": 0.2, "sis": 0.0, "mie": 7.0},
 	"Lodos": {"kapalilik": 0.52, "pus": 0.35, "ruzgar": 1.0, "yagmur": 0.0, "taban": 1200.0, "kalinlik": 1100.0, "sirus": 0.30, "sis": 0.0, "mie": 1.0}}
 static func _hacim(yol: String) -> ImageTexture3D:
@@ -54,7 +54,7 @@ func guncelle(dt: float, kam: Vector3) -> void:
 	if sis > 0.0: var g0 := gs; gs *= exp(-sis * 90.0 * exp(-maxf(kam.y, 0.0) / 90.0) / maxf(gunes.y, 0.15)); A += (g0 - gs) * maxf(gunes.y, 0.0) * 0.45
 	var am := A.lerp(Vector3(gri, gri * 1.02, gri * 1.06), ort * 0.85); var ayk := smoothstep(-3.0, -7.0, es); gs = gs.lerp(Vector3(0.0045, 0.0055, 0.0085), ayk); isik_yonu = gunes if es > -4.0 else ay
 	var lo := am.dot(Vector3(0.3, 0.6, 0.1)); am = am.lerp(Vector3(lo * 1.02, lo, lo * 0.98), 0.38)
-	var L := 0.15 * (gs.dot(Vector3(0.3, 0.6, 0.1)) * maxf(isik_yonu.y, 0.04) + am.dot(Vector3(0.3, 0.6, 0.1))) + 0.020; poz = clampf(0.185 / L, 1.12, 4.2); var w := gece * 1.5 / poz
+	var L := 0.15 * (gs.dot(Vector3(0.3, 0.6, 0.1)) * maxf(isik_yonu.y, 0.04) + am.dot(Vector3(0.3, 0.6, 0.1))) + 0.020; poz = clampf(0.185 / L * (0.86 if sis > 0.0 else 1.0), 1.12, 4.2); var w := gece * 1.5 / poz
 	gunes_renk = Color(gs.x, gs.y, gs.z); ortam_renk = Color(am.x, am.y, am.z)
 	var S := RenderingServer; var sx := 0.3 * (1.0 - sqrt(clampf(-es / 20.0, 0, 1))) if es < 0 else 0.3 + 0.7 * sqrt(clampf(es / 90.0, 0, 1))
 	S.global_shader_parameter_set("g_sun", isik_yonu); S.global_shader_parameter_set("g_suncol", gs); S.global_shader_parameter_set("g_amb", am); var mk := Tk if es > -1.5 else Tk * 0.0; S.global_shader_parameter_set("g_miecol", mk)
