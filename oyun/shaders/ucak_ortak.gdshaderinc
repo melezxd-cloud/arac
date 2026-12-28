@@ -15,7 +15,7 @@ void fragment(){
 	else if(k>140.0){ r=0.72; s=0.25; c*=0.80+0.4*texture(detay,lp.xz*3.1+lp.y).b; }
 	else if(k>120.0){ r=0.95; s=0.1; c*=0.70+0.6*texture(detay,lp.xz*7.0+lp.yy*5.0).r; }
 	else { float w=clamp(g_sky.w*3.0,0.25,1.0); e=c*isik*w*mix(1.0,3.0,g_air.z); r=0.3; }
-	if(k>240.0){ float pw=smoothstep(0.66,0.72,t.a)*smoothstep(0.86,0.80,t.a); if(pw>0.01){ r=mix(r,0.06,pw); e=vec3(1.0,0.80,0.52)*pw*g_sky.w*0.55*(0.75+0.5*texture(detay,UV*vec2(31.0,3.0)).r); } }
+	if(k>240.0&&ic<0.5){ float pw=smoothstep(0.66,0.72,t.a)*smoothstep(0.86,0.80,t.a); if(pw>0.01){ r=mix(r,0.06,pw); e=vec3(1.0,0.80,0.52)*pw*g_sky.w*0.55*(0.75+0.5*texture(detay,UV*vec2(31.0,3.0)).r); } }
 	if(ic>0.5&&k>120.0&&g_sky.w>0.02){ float lu=max(c.r,max(c.g,c.b)); e+=(c*0.05+t.rgb*COLOR.rgb*0.55*smoothstep(0.30,0.75,lu)*step(160.0,k)*step(k,180.0))*vec3(1.0,0.80,0.58)*g_sky.w*mix(1.0,2.0,g_air.z); }
 	vec3 gn=cross(dFdx(VERTEX),dFdy(VERTEX)); gn*=sign(dot(gn,VIEW)); if(dot(NORMAL,gn)<0.0) NORMAL=-NORMAL;   // yüzey her zaman bakana dönük
 #ifdef DIS
@@ -23,6 +23,8 @@ void fragment(){
 	vec3 yer=(g_suncol*max(g_sun.y,0.0)+g_amb)*vec3(0.10,0.12,0.14); vec3 go=mix(yer,sky_fast(normalize(vec3(R.x,max(R.y,0.02),R.z))),smoothstep(-0.10,0.06,R.y)); if(g_wet.w>0.0) go=mix(go,sis_renk(R),clamp(g_wet.w*90.0*exp(-g_sky.z/SIS_H),0.0,1.0));
 	vec3 or=(ambient_light(N)*1.25+g_sky.w*vec3(0.050,0.040,0.030)*(0.65-0.35*N.y))*cl*(1.0-m)+go*mix(vec3(F),cl*gl,m); e=cikis(pow(max(e,vec3(0.0)),vec3(2.2))+or);
 	if(g_wet.w>0.0){ vec3 T,L; air((INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz-CAMERA_POSITION_WORLD,g_sky.z,T,L); FOG=vec4(L/max(1.0-T.g,1e-3),1.0-T.g); }
+#else
+	if(ic>0.5){ vec3 cl=pow(max(c,vec3(0.0)),vec3(2.2)); e=cikis(pow(max(e,vec3(0.0)),vec3(2.2))+cl*(g_amb*0.55+g_suncol*max(g_sun.y,0.0)*0.10+g_sky.w*vec3(0.085,0.066,0.046))); }
 #endif
 	ALBEDO=c; METALLIC=m; ROUGHNESS=r; SPECULAR=s; EMISSION=e;
 }

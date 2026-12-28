@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sww74p20j21g"
-path.s3tc="res://.godot/imported/bogazici_ic.png-a77911fee5b48f82c72c22e00c8e9f4e.s3tc.ctex"
-path.etc2="res://.godot/imported/bogazici_ic.png-a77911fee5b48f82c72c22e00c8e9f4e.etc2.ctex"
+path="res://.godot/imported/bogazici_ic.png-a77911fee5b48f82c72c22e00c8e9f4e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/bogazici_ic.png"
-dest_files=["res://.godot/imported/bogazici_ic.png-a77911fee5b48f82c72c22e00c8e9f4e.s3tc.ctex", "res://.godot/imported/bogazici_ic.png-a77911fee5b48f82c72c22e00c8e9f4e.etc2.ctex"]
+dest_files=["res://.godot/imported/bogazici_ic.png-a77911fee5b48f82c72c22e00c8e9f4e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
