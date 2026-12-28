@@ -17,7 +17,7 @@ const TIP := {
 		"Cm0": 0.01, "Cma": -0.55, "Cmq": -9.0, "Cmde": 1.0, "Cmf": -0.03, "CYb": -0.7, "Clb": -0.07, "Clp": -0.36, "Clr": 0.09, "Clda": 0.105, "Cnb": 0.13, "Cnr": -0.24, "Cnp": -0.02, "Cndr": 0.085, "Cnda": 0.0,
 		"jet": true, "guc": 0.0, "Ts": 30500.0, "vmp": 0.0, "rpm0": 28.0, "rpm1": 100.0, "spool": 0.75, "yakit": 1700.0, "tuketim": 0.34,
 		"teker": [[Vector3(0, -1.75, -3.9), 1.6e5, 1.4e4, true, false], [Vector3(1.35, -1.75, 0.75), 3.0e5, 2.6e4, false, true], [Vector3(-1.35, -1.75, 0.75), 3.0e5, 2.6e4, false, true]],
-		"govde": [Vector3(0, -0.6, -6.0), Vector3(0, 0.0, 5.2), Vector3(4.8, -0.2, 1.4), Vector3(-4.8, -0.2, 1.4), Vector3(0, 1.2, 0)], "fren": 0.5, "donus": 40.0, "vr": 57.0, "vs0": 46.0, "vapp": 63.0, "vne": 270.0, "vfe": 110.0, "sertvs": 5.5, "flapk": 2, "takim": true, "aci": 78.0, "yunus": 45.0, "hizm": 165.0}}
+		"govde": [Vector3(0, -0.6, -6.0), Vector3(0, 0.0, 5.2), Vector3(4.8, -0.2, 1.4), Vector3(-4.8, -0.2, 1.4), Vector3(0, 1.2, 0)], "fren": 0.5, "donus": 40.0, "vr": 57.0, "vs0": 46.0, "vapp": 63.0, "vne": 270.0, "vfe": 110.0, "sertvs": 5.5, "flapk": 2, "takim": true, "aci": 66.0, "yunus": 45.0, "hizm": 165.0}}
 var p: Dictionary; var tip := "marti"
 var x := 0.0; var y := 0.0; var z := 0.0      # çift duyarlıklı dünya konumu
 var v := Vector3.ZERO; var b := Basis(); var w := Vector3.ZERO

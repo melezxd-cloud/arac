@@ -43,7 +43,8 @@ static func dizi(yol: String, s: int, n: int, bic: int) -> Texture2DArray:
 func paketleri_ac(ek: PackedStringArray = []) -> void:
 	hd_ekle(veri + "temel.pak")
 	for y in ek: hd_ekle(y)
-func hd_ekle(y: String) -> bool: return Paket.karma(y, [zemin, bina[0], bina[1], bina[2], isik, yard, carp])
+var eksik := true
+func hd_ekle(y: String) -> bool: eksik = not Paketci.hepsi_tamam(); return Paket.karma(y, [zemin, bina[0], bina[1], bina[2], isik, yard, carp])
 
 func hazirla() -> void:
 	senaryo = get_world_3d().scenario
@@ -68,6 +69,18 @@ func _exit_tree() -> void:
 	_dur = true
 	for i in _ipler: _sem.post()
 	for t in _ipler: t.wait_to_finish()
+	_ipler.clear(); _bosalt()
+## RenderingServer nesnelerini geri ver: yoksa motor kapanırken hata verir
+func _bosalt() -> void:
+	var R := RenderingServer
+	for k in agaclar: R.free_rid(agaclar[k][0])
+	for n in agim:
+		var e = agim[n]; R.free_rid(e.inst)
+		if e.golge.is_valid(): R.free_rid(e.golge)
+		R.free_rid(e.mesh)
+	for e in etkin.values() + _havuz: R.free_rid(e.inst); R.free_rid(e.mat)
+	agaclar.clear(); agim.clear(); etkin.clear(); _havuz.clear()
+	for g in [ag33, ag17]: if g.is_valid(): R.free_rid(g)
 
 func _izgara(n: int) -> RID:
 	var v := PackedVector3Array(); var ix := PackedInt32Array(); var m := n + 3
@@ -256,27 +269,29 @@ func _binalar() -> void:
 			if d > r1:
 				var e = _ist_ag("c", bina[2], k5, d); if e != null: gor["c" + str(k5)] = false
 			else:
-				var hazir := true; var sec := []
+				var hazir := true; var sec := []; var olan := 0; var yakin := false
 				for j in 4:
 					for i in 4:
 						var tx := x * 4 + i; var ty := y * 4 + j; var k7 := Paket.anahtar(7, tx, ty)
-						if not bina[1].var_mi(k7): continue
-						var d7 := _uzak(tx, ty, 640.0); var a = null; var ad := ""
-						if d7 < r0: a = _ist_ag("a", bina[0], k7, d7); ad = "a"
-						if a == null and d7 < r1 + 300.0: a = _ist_ag("b", bina[1], k7, d7); ad = "b"
-						if a == null and d7 >= r1 + 300.0 : 
+						var v1: bool = bina[1].var_mi(k7); if not v1 and not (eksik and bina[2].var_mi(k7)): continue
+						var d7 := _uzak(tx, ty, 640.0); var a = null; var ad := ""; olan += 1; if v1 and d7 < r0: yakin = true
+						if v1 and d7 < r0: a = _ist_ag("a", bina[0], k7, d7); ad = "a"
+						if a == null and v1 and d7 < r1 + 300.0: a = _ist_ag("b", bina[1], k7, d7); ad = "b"
+						if a == null and (d7 >= r1 + 300.0 or not v1):
 							if not bina[2].var_mi(k7): continue
 							a = _ist_ag("c", bina[2], k7, d7); ad = "c"
 						if a == null: hazir = false
 						else: sec.append([ad + str(k7), d7])
-				if not hazir:
+				if eksik and olan < 8 and not yakin and bina[2].var_mi(k5):      # harita tam inmediyse basit modele düş
+					if _ist_ag("c", bina[2], k5, d) != null: gor["c" + str(k5)] = false
+				elif not hazir:
 					var e = _ist_ag("c", bina[2], k5, d)
 					if e != null and sec.size() < 10: gor["c" + str(k5)] = false; 
 					for s in sec: if s[1] < r0 * 1.4: gor[s[0]] = gun and s[1] < golge_r
 				else:
 					for s in sec: gor[s[0]] = gun and s[1] < golge_r
 			if gece > 0.03 and d < 15000.0 and not ("isik" in kapat):
-				if d > 2600.0: 
+				if d > 2600.0 or (eksik and not isik.var_mi(Paket.anahtar(7, x * 4 + 1, y * 4 + 1)) and not isik.var_mi(Paket.anahtar(7, x * 4 + 2, y * 4 + 2))):
 					if _ist_ag("i", isik, k5, d) != null: gor["i" + str(k5)] = false
 				else:
 					for j in 4:

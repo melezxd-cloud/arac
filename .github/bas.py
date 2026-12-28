@@ -9,6 +9,10 @@ while time.time() < son:
     b = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout
     try: a = np.asarray(Image.open(io.BytesIO(b)).convert('RGB')).astype(int)
     except Exception: time.sleep(3); continue
+    b2 = (a.min(2) > 232) & (a.max(2) - a.min(2) < 8); q = b2.mean()                    # emülatörün "yanıt vermiyor" penceresi
+    if q > 0.18:
+        yy, xx = np.where(b2); x0, x1, y0, y1 = np.percentile(xx, 1), np.percentile(xx, 99), np.percentile(yy, 1), np.percentile(yy, 99)
+        print('sistem penceresi kapatılıyor', flush=True); subprocess.run(['adb', 'shell', 'input', 'tap', str(int(x0 + .4 * (x1 - x0))), str(int(y0 + .80 * (y1 - y0)))]); time.sleep(4); continue
     m = (abs(a[..., 0] - 245) < 14) & (abs(a[..., 1] - 181) < 16) & (abs(a[..., 2] - 53) < 26); sat = m.sum(1); H, W = m.shape; olc = H / 720
     y = np.where(sat > 140 * olc)[0]
     if len(y) > 30 * olc:
